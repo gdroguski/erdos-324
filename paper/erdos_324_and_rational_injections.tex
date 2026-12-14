@@ -1,0 +1,610 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[margin=1.1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,mathrsfs}
+\usepackage{booktabs,array,microtype}
+\emergencystretch=1.5em
+\usepackage{enumitem}
+\usepackage[dvipsnames]{xcolor}
+\usepackage[colorlinks=true,linkcolor=MidnightBlue,citecolor=OliveGreen,urlcolor=RoyalBlue]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\OO}{\mathcal{O}}
+\newcommand{\Qbar}{\overline{\Q}}
+\DeclareMathOperator{\rad}{rad}
+\DeclareMathOperator{\ord}{ord}
+\DeclareMathOperator{\rk}{rk}
+\DeclareMathOperator{\Disc}{Disc}
+\DeclareMathOperator{\Gal}{Gal}
+\DeclareMathOperator{\NS}{NS}
+\DeclareMathOperator{\Sym}{Sym}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\spn}{span}
+
+\title[Degree-Nine Polynomial Sidon Sets and Rational Pair Injections]{Degree-Nine Polynomial Sidon Sets, Diagonal Rational Pair Injections, and Higher-Order Sum Uniqueness}
+
+\author{Grzegorz Roguski}
+\email{g.d.roguski@gmail.com}
+\date{December 14, 2026}
+\subjclass[2020]{Primary 11B83, 11G35; Secondary 11D41, 14G05, 14J28}
+\keywords{Erd\H{o}s Problem \#324, Sidon sets, polynomial injections of $\Q^2$ into $\Q$, higher $abc$ inequality, Wronskian method, Diophantine tuples, Fermat surfaces}
+
+\begin{document}
+
+\begin{abstract}
+Erd\H{o}s and Graham (1980, Problem~\#324) asked whether there exists a polynomial $f(X)\in\Z[X]$ whose pairwise sums $f(a)+f(b)$ ($0\le a<b$) are all distinct. Building on the December 2026 four-entry rational higher-$abc$ theorem (\texttt{SharpHigherABC}), we prove that for every integer $n\ge 9$ there exists $M_0(n)$ such that every progression step $M\ge M_0(n)$ makes $f(X)=(1+MX)^n$ a $B_2$ polynomial on $\Z_{\ge 0}$ (distinct sums for all $0\le a\le b$). Using rational Belyi folding, the one-dimensional exceptional locus is controlled by the three-entry ($P=1$) case of the same inequality without invoking Faltings' theorem as a separate input.
+
+Our main new geometric contribution addresses the homogeneous rational pair-injection problem studied by Friedman, Zagier, and Poonen (2010). From the same two cases ($n=2,3$) of \texttt{SharpHigherABC} together with a weighted Wronskian estimate controlling equal-order marked columns across a moving twist family, we prove that the diagonal degree-nine form $J_t(X,Y)=X^9+tY^9$ defines an injection $\Q^2\hookrightarrow\Q$ on all ordered pairs of rationals for all but $O_\eta(B^{3/5+\eta})$ positive integers $1\le t\le B$ (in particular, for a density-one set of primes), and for all but $O_\eta(B^{6/5+\eta})$ reduced positive rationals $t=p/q$ of height $\max(p,q)\le B$.
+
+In the higher-summand regime, we prove unconditionally via a four-vertex second-moment Vandermonde identity that whenever positive $k$-th powers form a $B_6$ sequence, at most \emph{three} distinct positive integers can have all pairwise shifted products $ab+n$ ($n\ne 0$) equal to nonnegative $k$-th powers, and that the bound $3$ is sharp for positive shifts. Conditional further on the bounded-degree empty-boundary Vojta height inequality and Campana--P\u{a}un orbifold positivity, one step $M\ge M_0(h)$ makes $(1+MX)^N$ a $B_h$ polynomial on $\Z_{\ge 0}$ simultaneously for all $N\ge(2h-1)^2$, pure $N$-th powers are $B_h$ for all $N\ge N_0(h)$, and $\sum_{j=0}^{r-1}3^j X_j^N:\Q^r\hookrightarrow\Q$ is injective for all sufficiently large odd $N$. Finally, we prove unconditionally that the Fermat octic surface $S_8$ carries no $\Q$-defined nonplanar elliptic quartic curve, and we describe our Lean~4 formal verification architecture.
+\end{abstract}
+
+\maketitle
+
+\tableofcontents
+
+% ============================================================================
+\section{Introduction and Main Results}
+\label{sec:intro}
+% ============================================================================
+
+In their 1980 monograph \cite[p.~53]{ErGr80} (see also Guy \cite[Problems C9, D1, F30]{Guy04} and Bloom's problem list \cite[\#324]{Bloom324}), Erd\H{o}s and Graham posed a deceptively simple question, describing it as ``very annoying'':
+
+\begin{quote}
+\emph{Does there exist a polynomial $f(X)\in\Z[X]$ such that all pairwise sums $f(a)+f(b)$ with $0\le a<b$ integers are distinct?}
+\end{quote}
+
+Linear and quadratic polynomials fail trivially, $X^4$ fails by Euler's identity $133^4+134^4=59^4+158^4$, and Dubickas and Novikas \cite{DuNo21} proved that no cubic polynomial in $\Z[X]$ has distinct pair sums on $\N$. Ruzsa \cite{Ruzsa01} constructed a non-polynomial Sidon sequence of the form $n^5+\lfloor \xi n^4\rfloor$ ($n\ge n_0$) for an unexplicit real parameter $\xi\in[0,1]$, while Lander, Parkin, and Selfridge conjectured that $f(X)=X^n$ works for every $n\ge 5$.
+
+Closely related in arithmetic geometry is the problem, attributed by Poonen \cite{Poonen10} to Harvey Friedman, of whether there exists a polynomial map $\Q\times\Q\to\Q$ that is injective on \emph{all ordered pairs of rational numbers}. Don Zagier famously suggested that $X^7+3Y^7$ might already be injective on $\Q^2$, and Poonen \cite[Theorem~1.1]{Poonen10} proved that the Bombieri--Lang conjecture for surfaces of general type implies the existence of an inhomogeneous polynomial injection $\Q^2\hookrightarrow\Q$.
+
+On December 11--12, 2026, OpenAI released formalizations and manuscripts establishing a sharp $N$-term higher-$abc$ inequality off a single homogeneous exceptional hypersurface (\texttt{SharpHigherABC}, \cite{OAISharpHigherAbc}) as well as truncated Vojta and strong Bombieri--Lang theorems \cite{OAIVojta}. Because these external inputs carry different complexity and independent verification profiles---specifically, \texttt{SharpHigherABC} (pinned commit \texttt{0a7d702ba75d}) passed all independent kernel and comparator audits reported by Sutherland \cite{SutherlandABC}, whereas the separate Vojta challenges recorded an auxiliary proof-term comparator discrepancy \cite{SutherlandVojta}---we keep our dependencies strictly separated and completely explicit throughout this paper.
+
+\subsection{Statement of main theorems}
+
+Recall first the exact statement of \texttt{SharpHigherABC} (\cite{OAISharpHigherAbc,SutherlandABC}):
+
+\begin{definition}[External Hypothesis $\mathsf{SHABC}$]
+\label{def:shabc}
+Let $\mathsf{SHABC}$ denote the statement (\texttt{OAI.\allowbreak NumberTheory.\allowbreak Vojta.\allowbreak Unbounded.\allowbreak sharp\_higher\_abc}) that for every integer $n\ge 2$, every $\varepsilon>0$, and every integer $b\ge 1$, there exists a nonzero homogeneous polynomial $P\in\Q[T_0,\dots,T_{n-1}]$ with $P=1$ when $n=2$, such that for every $u>0$ there is a constant $C\in\R$ satisfying
+\[
+  h_{\PP^n}(a_0:\dots:a_n) \;\le\; (1+\varepsilon)\bigl(\rad_E(a_0,\dots,a_n)+T(E/F)\bigr) + C\cdot B_u(F)
+\]
+for all number fields $F\subseteq E$ and all tuples $(a_0,\dots,a_n)\in(E^\times)^{n+1}$ with $\sum_{i=0}^n a_i=0$, $P(a_0,\dots,a_{n-1})\ne 0$, and $[F(\{a_i/a_j\}):F]\le b$, where $h_{\PP^n}$ is the absolute logarithmic Weil height, $\rad_E(a)$ is the normalized logarithmic projective radical (counting each prime $\mathfrak{p}$ of $\OO_E$ with nonconstant $v_{\mathfrak{p}}(a_i)$ once with weight $\frac{\log N\mathfrak{p}}{[E:\Q]}$), $T(E/F)$ is the normalized relative ramification charge, and $B_u(F)=[F:\Q]^u\bigl(1+\frac{\log|\Disc F|}{[F:\Q]}\bigr)$.
+\end{definition}
+
+Our first theorem resolves Erd\H{o}s Problem~\#324 at degree~$9$, using only the $F=E=\Q$ cases $n=3$ and $n=2$ (or $n=2$ over fixed splitting fields) of $\mathsf{SHABC}$. Note that the formal problem statement \texttt{Erdos324.erdos\_324} in \texttt{FormalConjectures} \cite{FormalConjectures324} asks for injectivity on strict pairs $\{(a,b)\in\N^2 : a<b\}$ ($\N=\Z_{\ge 0}$); we establish both this exact property and the stronger $B_2$ property ($0\le a\le b$, which also rules out repeated-middle collisions $2f(b)=f(c)+f(d)$).
+
+\begin{theorem}[Degree-nine resolution of Erd\H{o}s Problem~\#324]
+\label{thm:erdos324}
+Assume $\mathsf{SHABC}$ (restricted to $n\in\{2,3\}$). For every integer $n\ge 9$, there exists an integer $M_0(n)\ge 2$ such that for \emph{every} integer $M\ge M_0(n)$, the degree-$n$ polynomial
+\[
+  f_M(X) \;:=\; (1+MX)^n \;\in\; \Z[X]
+\]
+satisfies $f_M(a)+f_M(b)\ne f_M(c)+f_M(d)$ for all pairs $(a,b)\ne(c,d)$ of nonnegative integers with $0\le a\le b$ and $0\le c\le d$. In particular, $f_M(X)=(1+MX)^9$ solves Erd\H{o}s Problem~\#324.
+\end{theorem}
+
+Simply knowing that $\mathsf{SHABC}$ resolves the existence problem for polynomial Sidon sets leaves open the sharper arithmetic-geometric questions: how small and simple can a rational pair injection $\Q^2\hookrightarrow\Q$ be, and how often does a homogeneous diagonal form work? Note that in Erd\H{o}s~\#324 the two summands are symmetric ($f(a)+f(b)=f(b)+f(a)$) and the inputs are nonnegative integers, whereas an injection $\Q^2\hookrightarrow\Q$ must distinguish \emph{ordered} pairs $(x,y)$ across all positive, negative, and zero rationals (so $t=1$ fails by swapping $(x,y)\leftrightarrow(y,x)$, and $t=2$ fails via $1^9+2(-1)^9=(-1)^9+2\cdot 0^9=-1$). Our main new theorem shows that **almost all** homogeneous diagonal degree-nine forms $X^9+tY^9$ inject $\Q^2$ into $\Q$, with a power-saving exceptional bound.
+
+\begin{theorem}[Density-one homogeneous degree-nine rational pair injections]
+\label{thm:injection}
+Assume $\mathsf{SHABC}$ (at indices $n\in\{2,3\}$). For $t\in\Q^\times$, consider the homogeneous polynomial map
+\[
+  J_t:\Q\times\Q\longrightarrow\Q,\qquad J_t(X,Y)\;:=\;X^9+tY^9.
+\]
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em]
+\item For every $\eta>0$, the number of positive integers $1\le t\le B$ for which $J_t$ fails to be injective on $\Q^2$ is at most $O_\eta(B^{3/5+\eta})$. In particular, $J_p(X,Y)=X^9+pY^9$ is injective on $\Q^2$ for a density-one proportion of prime numbers~$p$.
+\item More generally, for every fixed odd integer $N\ge 11$ and $\eta>0$, the number of positive integers $1\le t\le B$ for which $X^N+tY^N$ fails to inject $\Q^2$ into $\Q$ is at most $O_{N,\eta}(B^{2/(N-6)+\eta})$.
+\item Among reduced positive rational coefficients $t=p/q$ ($p,q\in\Z_{\ge 1}$, $\gcd(p,q)=1$) of height $\max(p,q)\le B$, at most $O_\eta(B^{6/5+\eta})$ fail to make $J_t$ injective on $\Q^2$ (out of $\frac{6}{\pi^2}B^2+O(B\log B)$ total reduced positive rationals).
+\end{enumerate}
+\end{theorem}
+
+Proving Theorem~\ref{thm:injection} requires substantially more than applying $\mathsf{SHABC}$ to one surface at a time: the exceptional polynomial $P$ must be chosen \emph{uniformly} before the twist parameter $t$ varies, and on the resulting fixed curve components over $\Q$ one must beat the quadratic rational-point threshold ($\chi>2$) in genus~$0$. We achieve $\chi\ge 10/3$ in genus~$0$ via a weighted Wronskian column-cancellation estimate at marked fibers (Section~\ref{sec:injection}) that reduces the local differentiation loss on equal-order vanishing pairs from $3$ to $2$.
+
+Next, we turn to sums of $h\ge 2$ terms ($B_h$ sequences, where $a_1+\dots+a_h$ determines the multiset $\{a_1,\dots,a_h\}$ with repetitions permitted) and generalized Diophantine tuples. Recall that a set $S\subset\Z_{>0}$ is a \emph{generalized $k$-th power Diophantine tuple with shift $n\in\Z\setminus\{0\}$} if $ab+n$ is a nonnegative $k$-th power for all distinct $a,b\in S$. Under the Lander--Parkin--Selfridge conjecture, Tsang and Yip \cite{TsangYip26} recently bounded $|S|\le 5$ for $k\ge 7$, and a row-of-ones determinant argument \cite{YachiLean} improved this to $|S|\le 4$. We prove unconditionally that the $B_6$ property forces the **sharp** upper bound $|S|\le 3$:
+
+\begin{theorem}[Unconditional four-vertex bridge and sharp bound $3$ for power Diophantine tuples]
+\label{thm:tuples}
+Let $k\ge 1$ and $n\in\Z\setminus\{0\}$.
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em]
+\item \textup{(Unconditional implication.)} If $\{m^k : m\in\Z_{>0}\}$ is a $B_6$ sequence, then every subset $S\subset\Z_{>0}$ such that $ab+n\in\{m^k : m\in\Z_{\ge 0}\}$ for all distinct $a,b\in S$ satisfies $|S|\le 3$. Likewise, no two distinct positive integers against three distinct positive integers can have all six shifted products $a_i c_j+n$ in $\{m^k : m\in\Z_{\ge 0}\}$ once $\{m^k : m\in\Z_{>0}\}$ is $B_3$.
+\item \textup{(Sharpness for positive shifts.)} For every $k\ge 1$, there exist integers $n>0$ and three distinct positive integers $0<a<b<c$ with $ab+n,ac+n,bc+n$ all strictly positive $k$-th powers, as well as disjoint pairs $\{a_1,a_2\},\{c_1,c_2\}\subset\Z_{>0}$ with all four $a_i c_j+n$ strictly positive $k$-th powers.
+\end{enumerate}
+\end{theorem}
+
+Under the empty-boundary bounded-degree case of the December 2026 Vojta height inequality (\cite[Theorem~A]{OAIVojta}, denoted $\mathsf{Vojta}_{\mathrm{bd}}$ below) together with Campana--P\u{a}un orbifold positivity \cite{CampanaPaun19,Schnell17}, we establish simultaneous $B_h$ polynomial witnesses at degree $(2h-1)^2$, eventual $B_h$ pure powers (discharging the $B_6$ hypothesis of Theorem~\ref{thm:tuples}(a) for all sufficiently large $k$), and $r$-variable Zagier-type rational injections:
+
+\begin{theorem}[Higher-order $B_h$ polynomials and eventual power uniqueness]
+\label{thm:higher}
+Assume $\mathsf{Vojta}_{\mathrm{bd}}$ (empty boundary, bounded algebraic degree; Definition~\ref{def:vojta-bd}).
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em]
+\item For every integer $h\ge 2$, there exists $M_0(h)\ge 2$ such that for \emph{one} step $M\ge M_0(h)$ (and indeed every $M\ge M_0(h)$), the polynomial $(1+MX)^N$ is a $B_h$ sequence on $\Z_{\ge 0}$ \emph{simultaneously} for all exponents $N\ge(2h-1)^2$ (giving degrees $9,25,49,81,121$ for $h=2,3,4,5,6$).
+\item For every $h\ge 2$, there exists $N_0(h)$ such that for all $N\ge N_0(h)$, $\{m^N : m\in\Z_{\ge 0}\}$ is $B_h$ with no progression restriction. Combined with Theorem~\ref{thm:tuples}(a), for all $k\ge N_0(6)$ and all $n\in\Z\setminus\{0\}$, every $k$-th power Diophantine tuple with shift~$n$ has size at most~$3$.
+\item For every integer $r\ge 2$, there exists $N_1(r)$ such that for all \emph{odd} $N\ge N_1(r)$, the diagonal form $\sum_{j=0}^{r-1}3^j X_j^N$ defines an injection $\Q^r\hookrightarrow\Q$ (in particular, $X^N+3Y^N:\Q^2\hookrightarrow\Q$ is injective for all sufficiently large odd~$N$).
+\end{enumerate}
+\end{theorem}
+
+Finally, at degree~$8$, the Fermat octic surface $S_8:X_0^8+X_3^8=X_1^8+X_2^8$ sits right at the Wronskian threshold $n-8=0$. Over $\Q(2^{1/4})$, $S_8$ contains the smooth genus-$1$ complete intersection $X_0^2+X_3^2=\theta X_1X_2$, $X_1^2+X_2^2=\theta X_0X_3$ ($\theta^4=2$), whose elliptic uniformization yields nonconstant meromorphic solutions to Gundersen's equation $f^8+g^8+h^8=1$. Over $\Q$, however, we prove unconditionally that no elliptic space quartic exists at all:
+
+\begin{theorem}[Unconditional Galois--N\'eron--Severi obstruction on the Fermat octic]
+\label{thm:octic}
+Unconditionally, the Fermat octic surface $S_8:X_0^8+X_3^8=X_1^8+X_2^8\subset\PP^3_{\Q}$ contains no $\Q$-defined geometrically integral nonplanar curve of degree~$4$ and geometric genus~$1$.
+\end{theorem}
+
+\subsection*{Organization of the paper}
+Section~\ref{sec:erdos324} proves Theorem~\ref{thm:erdos324}, including the self-contained Belyi + $n=2$ $\mathsf{SHABC}$ curve-finiteness argument avoiding Faltings' theorem. Section~\ref{sec:injection} proves Theorem~\ref{thm:injection} via our twist-uniform reduction and weighted Wronskian estimate. Section~\ref{sec:higher} proves Theorem~\ref{thm:higher} via multi-variable jet wedges and simultaneous radical height scaling. Section~\ref{sec:tuples} gives the unconditional proof of Theorem~\ref{thm:tuples}. Section~\ref{sec:octic-witt} proves Theorem~\ref{thm:octic} and records the global ninth-root Witt-digit simplification on $S_9$. Section~\ref{sec:lean} documents the machine-checked Lean~4 verification architecture.
+
+% ============================================================================
+\section{Degree-Nine Solution of Erd\H{o}s Problem~\#324}
+\label{sec:erdos324}
+% ============================================================================
+
+Let $n\ge 9$ be an integer. We say that $(x_1,x_2,x_3,x_4)\in\Z_{>0}^4$ is a \emph{primitive $n$-th power collision} if $\gcd(x_1,x_2,x_3,x_4)=1$, $x_1\le x_2$, $x_3\le x_4$, $(x_1,x_2)\ne(x_3,x_4)$, and
+\begin{equation}
+\label{eq:fermat-n}
+  x_1^n + x_2^n \;=\; x_3^n + x_4^n.
+\end{equation}
+
+\begin{lemma}[Pairwise distinctness and repeated-middle separation]
+\label{lem:distinct}
+In any primitive $n$-th power collision $(x_1,x_2,x_3,x_4)\in\Z_{>0}^4$ ($n\ge 2$):
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2em]
+\item $\{x_1,x_2\}\cap\{x_3,x_4\}=\emptyset$.
+\item If $x_1=x_2$ (repeated left pair), then $x_3<x_1=x_2<x_4$ and $2x_1^n=x_3^n+x_4^n$ with $\gcd(x_1,x_3,x_4)=1$; symmetrically if $x_3=x_4$.
+\item Otherwise $0<x_1<x_2$, $0<x_3<x_4$, and all four integers $x_1,x_2,x_3,x_4$ are pairwise distinct.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+If $x_1=x_3$, then \eqref{eq:fermat-n} gives $x_2^n=x_4^n$, hence $x_2=x_4$ by positivity, contradicting $(x_1,x_2)\ne(x_3,x_4)$; the cases $x_2=x_4$ follow symmetrically. If $x_1=x_4$, then $x_3\le x_4=x_1\le x_2$; equality throughout gives $(x_1,x_2)=(x_3,x_4)$, while a strict inequality gives $x_3^n+x_4^n<x_1^n+x_2^n$, impossible. Symmetrically $x_2\ne x_3$, proving~(i). Parts~(ii) and~(iii) are immediate consequences.
+\end{proof}
+
+\subsection{Off the exceptional hypersurface}
+
+Notice first that repeated-pair collisions $2x_1^n=x_3^n+x_4^n$ ($\gcd(x_1,x_3,x_4)=1$, $x_3<x_1<x_4$) are already bounded in height by the \emph{three-entry} case $n_{\mathrm{abc}}=2$ ($P=1$, no exceptional locus) of $\mathsf{SHABC}$ over $F=E=\Q$: applying Definition~\ref{def:shabc} at $\varepsilon=1/2$ to $(2x_1^n,-x_3^n,-x_4^n)\in(\Q^\times)^3$ gives $n\log x_4 \le \frac{3}{2}(\log 2 + 3\log x_4) + C$, so $(n-\frac{9}{2})\log x_4 \le C'$, bounding $x_4$ unconditionally for every $n\ge 5$.
+
+Assume henceforth that $0<x_1<x_2$ and $0<x_3<x_4$. Keeping the four signed powers in the \emph{exact original pair order} (since $P$ in $\mathsf{SHABC}$ is not assumed symmetric), define
+\[
+  y \;:=\; (x_1^n,\,x_2^n,\,-x_3^n,\,-x_4^n) \;\in\; (\Q^\times)^4.
+\]
+Apply $\mathsf{SHABC}$ at $n_{\mathrm{abc}}=3$, $\varepsilon=1/8$, $b=1$, and $u=1$ to obtain a nonzero homogeneous polynomial $P\in\Q[T_0,T_1,T_2]$ of degree $d_P=\deg P\ge 0$ and a real constant $C$, and specialize the inner quantifiers to $F=E=\Q$. Note that $\sum_{i=0}^3 y_i=0$, $y_i\ne 0$, $B_1(\Q)=1$, $T(\Q/\Q)=0$, and $[F(\{y_i/y_j\}):F]=[\Q:\Q]=1\le b$. Since $\gcd(x_1,x_2,x_3,x_4)=1$, we also have $\gcd(x_1^n,x_2^n,x_3^n,x_4^n)=1$, so the logarithmic projective height of $y$ is
+\[
+  h_{\PP^3}(y) \;=\; \log\max(x_1^n,x_2^n,x_3^n,x_4^n) \;=\; n\log H, \qquad H \;:=\; \max(x_2,x_4).
+\]
+Furthermore, even when two or three coordinates of $x$ share prime factors, any prime $p$ where $v_p(y_i)$ is nonconstant divides $x_1 x_2 x_3 x_4$, and each such prime is counted at most once in $\rad_{\Q}(y)$:
+\[
+  \rad_{\Q}(y) \;\le\; \sum_{p\mid x_1 x_2 x_3 x_4}\log p \;\le\; \log(x_1 x_2 x_3 x_4) \;\le\; 4\log H.
+\]
+Whenever $P(x_1^n,x_2^n,-x_3^n)\ne 0$, $\mathsf{SHABC}$ therefore yields
+\[
+  n\log H \;\le\; \Bigl(1+\frac{1}{8}\Bigr)\cdot 4\log H + C \;=\; \frac{9}{2}\log H + C,
+\]
+whence $(n-\frac{9}{2})\log H\le C$, i.e., $\frac{9}{2}\log H\le C$ for $n\ge 9$. Thus only finitely many primitive collisions satisfy $P(x_1^n,x_2^n,-x_3^n)\ne 0$.
+
+\subsection{Algebraic properness and genus bound on the exceptional curves}
+
+Consider now the homogeneous polynomial
+\[
+  Q(X_1,X_2,X_3,X_4) \;:=\; P(X_1^n,X_2^n,-X_3^n) \;\in\; \Q[X_1,X_2,X_3,X_4],
+\]
+which is nonzero (as the substitution $(T_0,T_1,T_2)\mapsto(X_1^n,X_2^n,-X_3^n)$ maps distinct monomials to distinct monomials up to nonzero sign) and homogeneous of degree $n d_P$. Let $S_n\subset\PP^3_{\Q}$ be the smooth Fermat surface defined by $F_n(X):=X_1^n+X_2^n-X_3^n-X_4^n=0$.
+
+\begin{lemma}[Properness on $S_n$]
+\label{lem:properness}
+$F_n$ does not divide $Q$ in $\Qbar[X_1,X_2,X_3,X_4]$. Consequently $V_+(Q)\cap S_n$ has dimension at most~$1$.
+\end{lemma}
+
+\begin{proof}
+Because $Q(X_1,X_2,X_3,X_4)=P(X_1^n,X_2^n,-X_3^n)$ is independent of $X_4$, $\deg_{X_4}(Q)=0$, whereas $\deg_{X_4}(F_n)=n\ge 9$. Over the integral domain $\Qbar[X_1,X_2,X_3][X_4]$, a polynomial of degree $n$ in $X_4$ cannot divide a nonzero polynomial of degree $0$ in $X_4$. Since $S_n$ is smooth and irreducible of dimension~$2$ in $\PP^3$, $V_+(Q)\cap S_n$ is a proper Zariski-closed subset of $S_n$, hence of dimension $\le 1$.
+\end{proof}
+
+Decompose $(V_+(Q)\cap S_n)_{\Qbar}$ into irreducible components. Zero-dimensional components contribute finitely many points. If $C\subset S_{n,\Qbar}$ is a $1$-dimensional irreducible component that is \emph{not} invariant under $\Gal(\Qbar/\Q)$, then there exists $\sigma\in\Gal(\Qbar/\Q)$ with $\sigma(C)\ne C$, and every rational point $P_\ast\in C(\Q)$ satisfies $P_\ast=\sigma(P_\ast)\in C\cap\sigma(C)$, which is $0$-dimensional and hence finite by B\'ezout's theorem. Likewise, the singular locus of any component is finite.
+
+It remains to analyze a $\Q$-defined, geometrically integral curve $C\subset S_n$ containing at least one strict positive collision point $P_\ast=[x_{1\ast}:x_{2\ast}:x_{3\ast}:x_{4\ast}]\in C(\Q)$ ($x_{r\ast}>0$). Let $\nu:C'\to C\subset\PP^3$ be the smooth projective normalization of $C$ over $\Q$, let $\mathcal{L}:=\nu^\ast\OO_{\PP^3}(1)$ ($\deg\mathcal{L}=e\ge 1$), and let $x_1,x_2,x_3,x_4\in H^0(C',\mathcal{L})$ be the pulled-back homogeneous coordinates. Because $\nu$ is surjective and $x_{r\ast}>0$ for all $r$, none of $x_1,x_2,x_3,x_4$ vanishes identically on $C'$, and $\{x_1,x_2,x_3,x_4\}$ is base-point-free. Define
+\[
+  s_1:=x_1^n,\quad s_2:=x_2^n,\quad s_3:=-x_3^n,\quad s_4:=-x_4^n \;\in\; H^0(C',\mathcal{L}^{\otimes n})\setminus\{0\},
+\]
+so that $s_1+s_2+s_3+s_4=0$ on $C'$, and at most two of $s_1,s_2,s_3,s_4$ vanish at any point of $C'_{/\Qbar}$.
+
+\begin{proposition}[Genus bound on $S_n$ for $n\ge 9$]
+\label{prop:s9-genus}
+For every $n\ge 9$, the smooth curve $C'$ has geometric genus $g(C')\ge 2$.
+\end{proposition}
+
+\begin{proof}
+Let $V:=\spn_{\Qbar}\{s_1,s_2,s_3,s_4\}\subseteq H^0(C'_{/\Qbar},\mathcal{L}^{\otimes n})$. Since $s_r\ne 0$ and $\sum_{r=1}^4 s_r=0$, we have $1\le\dim_{\Qbar}V\le 3$.
+\begin{itemize}[leftmargin=1.5em]
+\item If $\dim V=1$, then each $(x_r/x_4)^n$ is constant on $C'_{/\Qbar}$, hence $x_r/x_4\in\Qbar^\times$ is constant, collapsing $C$ to a single point, impossible.
+\item Suppose $\dim V=2$, and choose a basis $(u,v)$ of $V$. Because $\{s_r\}$ has no common zero, $(u,v)$ is base-point-free and defines a finite separable morphism $\phi=[u:v]:C'_{/\Qbar}\to\PP^1$ of degree $\deg(\mathcal{L}^{\otimes n})=ne$. Each $s_r$ cuts out a point $p_r\in\PP^1(\Qbar)$ with $\phi^\ast(p_r)=n\operatorname{div}(x_r)$, so every point in $\phi^{-1}(p_r)$ has ramification multiplicity divisible by $n$ ($\ge n$). Could $\{p_1,p_2,p_3,p_4\}$ consist of only two points? Partitioning $\{1,2,3,4\}=I\sqcup J$ into the two proportionality classes would force $\sum_{r\in I}s_r=0$ and $\sum_{r\in J}s_r=0$ identically on $C'$. A $(3+1)$ split forces one $s_r\equiv 0$, impossible; evaluating any $(2+2)$ split at $P_\ast=[x_{1\ast}:x_{2\ast}:x_{3\ast}:x_{4\ast}]$ gives either $x_{1\ast}^n+x_{2\ast}^n=0$ (impossible by positivity), $x_{1\ast}=x_{3\ast}$ and $x_{2\ast}=x_{4\ast}$ (contradicting $(x_{1\ast},x_{2\ast})\ne(x_{3\ast},x_{4\ast})$), or $x_{1\ast}=x_{4\ast}$ and $x_{2\ast}=x_{3\ast}$ (contradicting $x_{1\ast}<x_{2\ast}$ and $x_{3\ast}<x_{4\ast}$). Thus $\{p_1,p_2,p_3,p_4\}$ contains at least $3$ distinct points $q_1,q_2,q_3$, and Riemann--Hurwitz yields
+\[
+  2g-2 \;\ge\; -2ne + \sum_{j=1}^3\sum_{Q\in\phi^{-1}(q_j)}(m_Q-1) \;\ge\; -2ne + 3(n-1)e \;=\; (n-3)e \;\ge\; 6,
+\]
+so $g\ge 4\ge 2$.
+\item Suppose $\dim V=3$. Then every three of $s_1,s_2,s_3,s_4$ form a basis of $V$. In local frames and uniformizers, the $3\times 3$ Wronskian $W(s_1,s_2,s_3)=\det(D^i s_j)_{0\le i\le 2,\,1\le j\le 3}$ transforms under frame scaling by $\psi^3$ and coordinate change $dt_\alpha=\tau dt_\beta$ by $\tau^3$, gluing to a nonzero global section of $\mathcal{L}^{\otimes 3n}\otimes(\Omega^1_{C'})^{\otimes 3}$ (nonvanishing in characteristic~$0$ by Gaussian elimination to distinct local orders $a_1<a_2<a_3$, giving leading Vandermonde coefficient $(a_2-a_1)(a_3-a_1)(a_3-a_2)\ne 0$). Because $s_4=-s_1-s_2-s_3$, replacing any column by $s_4$ only changes $W$ by $\pm 1$. At each point $Q\in C'_{/\Qbar}$, let $b_r:=v_Q(x_r)\ge 0$. At most two $b_r$ are positive; choosing a triple $\{i,j,k\}$ containing all $r$ with $b_r>0$, each column with $b_r\ge 1$ has entries of valuation $\ge nb_r-2 = (n-2)b_r + 2(b_r-1) \ge (n-2)b_r$. Summing over all $Q\in C'_{/\Qbar}$ gives
+\[
+  3ne + 6g - 6 \;=\; \deg W \;\ge\; (n-2)\sum_{r=1}^4\sum_{Q} b_r(Q) \;=\; 4(n-2)e,
+\]
+whence $6g-6\ge(n-8)e\ge 1$ for $n\ge 9$, forcing $g\ge 2$.\qedhere
+\end{itemize}
+\end{proof}
+
+\subsection{Faltings-free curve finiteness via Belyi folding and completion of the proof}
+
+Since $g(C')\ge 2$, Faltings' theorem \cite{Faltings83} immediately gives finiteness of $C'(\Q)$. Better still, as noted by Elkies \cite{Elkies91} and van Frankenhuijsen \cite{vFranken07}, finiteness of $C'(\Q)$ already follows directly from the \emph{three-entry case} ($n_{\mathrm{abc}}=2$, where $P=1$!) of $\mathsf{SHABC}$ itself, without invoking Faltings' theorem as an additional external input:
+
+\begin{lemma}[Curve finiteness from $n=2$ $\mathsf{SHABC}$]
+\label{lem:belyi-curve}
+Assume $\mathsf{SHABC}$ at $n=2$ over $\Q$. Every smooth projective geometrically integral curve $C'/\Q$ of genus $g\ge 2$ has $C'(\Q)$ finite.
+\end{lemma}
+
+\begin{proof}
+Choose any nonconstant morphism $\phi:C'\to\PP^1$ defined over $\Q$, and let $S\subset\Qbar$ be its finite set of finite critical values. By Belyi's folding construction over $\Q$, there is a nonconstant polynomial $R\in\Q[T]$ mapping $S$ and all roots of $R'$ into $\{0,1\}$. Post-composing $\phi$ (after a preliminary rational M\"obius shift if $\infty$ is unbranched or mapped into $S$) with $R$ produces a nonconstant Belyi morphism $\beta:C'\to\PP^1$ over $\Q$ of degree $d_{\mathrm{Bel}}\ge 3$, unramified outside $\{0,1,\infty\}$. By Riemann--Hurwitz on $\beta$,
+\[
+  2g-2 \;=\; -2d_{\mathrm{Bel}} + \sum_{Q\in\beta^{-1}(\{0,1,\infty\})}(e_Q-1) \;=\; d_{\mathrm{Bel}} - \bigl|\beta^{-1}(\{0,1,\infty\})_{\mathrm{red}}\bigr|,
+\]
+so the reduced divisor $M_{\mathrm{Bel}}:=\beta^{-1}(\{0,1,\infty\})_{\mathrm{red}}$ has degree $d_{\mathrm{Bel}}-(2g-2)\le d_{\mathrm{Bel}}-2$. By Weak Riemann--Roch, for a large integer $N\ge 1$, $(d_{\mathrm{Bel}}-\frac{3}{2})N\cdot\beta^\ast(\infty)-d_{\mathrm{Bel}}N\cdot M_{\mathrm{Bel}}$ has degree $\frac{1}{2}d_{\mathrm{Bel}}N\ge g$ and is therefore linearly equivalent to an effective divisor, which yields $h_{M_{\mathrm{Bel}}}(P)\le \frac{d_{\mathrm{Bel}}-3/2}{d_{\mathrm{Bel}}}h(\beta(P))+O(1)$ for $P\in C'(\Q)\setminus M_{\mathrm{Bel}}(\Q)$. Meanwhile, outside finitely many primes of bad reduction, every prime dividing the numerator or denominator of $\beta(P)$ or $\beta(P)-1$ reduces $P$ onto $M_{\mathrm{Bel}}$, bounding the three-term projective radical of $(-\beta(P),\beta(P)-1,1)$ by $h_{M_{\mathrm{Bel}}}(P)+O(1)$. Applying $\mathsf{SHABC}$ at $n=2$ ($P=1$, $F=E=\Q$) with $\varepsilon=\frac{1}{2d_{\mathrm{Bel}}-2}$ bounds $h(\beta(P))\le O(1)$, whence $C'(\Q)$ is finite by Northcott's theorem.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:erdos324}]
+Combining the off-locus bound, Lemma~\ref{lem:properness}, Proposition~\ref{prop:s9-genus}, and Lemma~\ref{lem:belyi-curve}, the set $\mathcal{C}_n$ of all positive primitive $n$-th power collisions is finite. Put
+\[
+  B_n \;:=\; \max\bigl(\{0\}\cup\{\max(x_2,x_4) : (x_1,x_2,x_3,x_4)\in\mathcal{C}_n\}\bigr),
+\]
+and fix \emph{any} integer $M\ge\max(2,B_n+1)$. Suppose $(a,b)\ne(c,d)$ in $\Z_{\ge 0}^2$ with $a\le b$ and $c\le d$ satisfied $(1+Ma)^n+(1+Mb)^n=(1+Mc)^n+(1+Md)^n$. Put $z_1=1+Ma$, $z_2=1+Mb$, $z_3=1+Mc$, $z_4=1+Md\in\Z_{>0}$ (note $+1$ guarantees strict positivity even at $a=0$ or $c=0$). Let $h:=\gcd(z_1,z_2,z_3,z_4)\ge 1$. Because $h\mid z_1=1+Ma$, we have $\gcd(h,M)=1$. Setting $x_i:=z_i/h$ produces a primitive collision $(x_1,x_2,x_3,x_4)\in\mathcal{C}_n$, so $\max(x_2,x_4)\le B_n<M$. By Lemma~\ref{lem:distinct}, either $x_1<x_2$ (whence $h(x_2-x_1)=z_2-z_1=M(b-a)>0$) or $x_1=x_2$ and $x_3<x_4$ (whence $h(x_4-x_3)=M(d-c)>0$). Since $\gcd(h,M)=1$, Euclid's lemma gives $M\mid(x_2-x_1)$ in the first case and $M\mid(x_4-x_3)$ in the second; either way, a positive integer $<x_2\le B_n<M$ (or $<x_4\le B_n<M$) is divisible by $M$, a contradiction.
+\end{proof}
+
+% ============================================================================
+\section{Homogeneous Degree-Nine Rational Pair Injections}
+\label{sec:injection}
+% ============================================================================
+
+We now prove Theorem~\ref{thm:injection}. Fix $\eta\in(0,2/5)$.
+
+\subsection{Twist-uniform primitive reduction}
+
+Write a positive integer $t$ uniquely as $t=t_0 v^9$ with $t_0\in\Z_{\ge 1}$ ninth-power-free and $v\in\Z_{\ge 1}$. Since $(X,Y)\mapsto(X,vY)$ is a bijection of $\Q^2$ and $J_t(X,Y)=J_{t_0}(X,vY)$, $J_t$ is injective on $\Q^2$ if and only if $J_{t_0}$ is. Suppose $(x,y)\ne(u,z)$ in $\Q^2$ satisfy $J_{t_0}(x,y)=J_{t_0}(u,z)$, i.e.,
+\begin{equation}
+\label{eq:twist-diff}
+  x^9 - u^9 \;=\; t_0(z^9 - y^9).
+\end{equation}
+Because $t_0>0$ and $w\mapsto w^9$ is injective on $\Q$, neither side of \eqref{eq:twist-diff} can vanish; in particular $(x,u)\ne(0,0)$ and $(z,y)\ne(0,0)$. Write $x=\lambda_1 A$, $u=\lambda_1 B'$ and $z=\lambda_2 C$, $y=\lambda_2 D$ with $\lambda_1,\lambda_2\in\Q^\times$ and primitive integer pairs $(A,B'),(C,D)\in\Z^2$ satisfying $\gcd(|A|,|B'|)=1$ and $\gcd(|C|,|D|)=1$ (each pair unique up to simultaneous sign flip). Substituting into \eqref{eq:twist-diff} yields
+\[
+  \frac{A^9 - B'^9}{C^9 - D^9} \;=\; t_0\Bigl(\frac{\lambda_2}{\lambda_1}\Bigr)^9 \;=\; \frac{a}{b}, \qquad b\in\Z_{>0},\quad a\in\Z\setminus\{0\},\quad \gcd(|a|,b)=1.
+\]
+Crucially, even though $(x,u)$ and $(z,y)$ have independent rational denominators $\lambda_1,\lambda_2$, their ratio enters only through the ninth power $(\lambda_2/\lambda_1)^9\in(\Q^\times)^9$! Moreover, flipping $(A,B')\mapsto(-A,-B')$ negates $a\mapsto -a$, and since $-1=(-1)^9\in(\Q^\times)^9$ and $t_0\ge 1$ is ninth-power-free, the projective pair of pairs $([A:B'],[C:D])\in\PP^1(\Q)\times\PP^1(\Q)$ \emph{uniquely determines} $t_0=\prod_p p^{(v_p(|a|)-v_p(b))\bmod 9}$.
+
+Put $R:=\max(|A|,|B'|)\ge 1$ and $S:=\max(|C|,|D|)\ge 1$, and form the integer tuple
+\begin{equation}
+\label{eq:twist-tuple}
+  \mathbf{y} \;:=\; \bigl(bA^9,\; -bB'^9,\; -aC^9,\; aD^9\bigr) \;\in\; \Z^4,
+\end{equation}
+whose coordinates sum to $b(A^9-B'^9)-a(C^9-D^9)=0$, and from which $t_0$ has disappeared completely. Any prime dividing all four entries of $\mathbf{y}$ divides $b\gcd(A^9,B'^9)=b$ and $|a|\gcd(C^9,D^9)=|a|$, impossible as $\gcd(|a|,b)=1$; hence $\mathbf{y}$ is \emph{primitive}, with multiplicative projective height
+\begin{equation}
+\label{eq:twist-height}
+  H(\mathbf{y}) \;=\; \max(bR^9,|a|S^9) \;\ge\; |ab|^{1/2}(RS)^{9/2}.
+\end{equation}
+
+\subsection{Away from the single exceptional equation}
+
+Apply $\mathsf{SHABC}$ at $n=3$, $\varepsilon=1/8$, $b=1$, $u=1$ over $F=E=\Q$ to fix \emph{once and for all} (independently of $t_0$) a nonzero homogeneous polynomial $P\in\Q[T_0,T_1,T_2]$.
+\begin{itemize}[leftmargin=1.5em]
+\item If two entries of $\mathbf{y}$ vanish, neither $\{A,B'\}$ nor $\{C,D\}$ can both vanish, so $|A^9-B'^9|=1$ and $|C^9-D^9|=1$, forcing $|a|=b=1$ and $t_0=1$ (contributing at most $B^{1/9}$ integers $t=v^9\le B$).
+\item Suppose all four entries of $\mathbf{y}$ are nonzero and $P(bA^9,-bB'^9,-aC^9)\ne 0$. Factor $\rad(|ab|)=UV$, where $U=\prod_{p\mid\gcd(|ab|,t_0)}p\le t_0$ and $V=\prod_{p\mid ab,\,p\nmid t_0}p$. For every prime $p\mid V$, $v_p(a/b)\equiv v_p(t_0)\equiv 0\pmod 9$, and since $\gcd(|a|,b)=1$ and $p\mid ab$, $|v_p(a/b)|\ge 9$; hence $|ab|\ge UV^9$. Since $\exp(\rad_{\Q}(\mathbf{y}))\le |ABCD|\rad(|ab|)\le (RS)^2 UV$, combining \eqref{eq:twist-height} with $\mathsf{SHABC}$ at $\varepsilon=1/8$ yields
+\[
+  |ab|^{1/2}(RS)^{9/2} \ll \bigl((RS)^2 UV\bigr)^{9/8}
+  \implies (RS)^{9/4} \ll (UV)^{9/8}(UV^9)^{-1/2} = U^{5/8}V^{-27/8} \le t_0^{5/8},
+\]
+so $RS\ll t_0^{5/18}$. Summing dyadically over $R,S$, there are $O(Z^2\log(2Z))$ pairs $([A:B'],[C:D])$ with $RS\le Z$, accounting for at most $O(T^{5/9}\log(2T))$ ninth-power-free $t_0\le T$ off $P=0$.
+\item If exactly one of $A,B',C,D$ vanishes (say $B'=0$, so $|A|=R=1$), drop $-bB'^9=0$ and apply the three-entry case ($n=2$, $P=1$, no exceptional locus) of $\mathsf{SHABC}$ at $\varepsilon=1/8$ to the primitive zero-sum triple $(bA^9,-aC^9,aD^9)$, obtaining $S^{9/4}\ll t_0^{5/8}$, i.e., $S\ll t_0^{5/18}$, contributing $O(T^{5/9})$ values $t_0\le T$.
+\end{itemize}
+Thus we may assume below that $A,B',C,D$ are all nonzero, $t_0>1$, and $P(bA^9,-bB'^9,-aC^9)=0$.
+
+\subsection{Fixed curves independent of the twist and the weighted Wronskian}
+
+Set $r:=x/u=A/B'$, $s:=z/y=C/D$, and $F(r,s):=(r^9-1)/(s^9-1)$. Dividing \eqref{eq:twist-tuple} by $bB'^9$ gives the projective map
+\begin{equation}
+\label{eq:dom-map}
+  \Phi(r,s) \;:=\; \bigl[r^9 : -1 : -F(r,s)s^9 : F(r,s)\bigr] \;\in\; \{[Y_0:Y_1:Y_2:Y_3]\in\PP^3 : Y_0+Y_1+Y_2+Y_3=0\}.
+\end{equation}
+Since $Y_0/Y_1=-r^9$ and $Y_2/Y_3=-s^9$ recover $r^9$ and $s^9$ independently, $\Phi$ is dominant onto the sum-zero plane $H_0\subset\PP^3$. Hence the pullback of the nonzero homogeneous equation $P(Y_0,Y_1,Y_2)=0$ cuts out a \emph{proper} Zariski-closed subset of $\PP^1\times\PP^1$ independent of $t_0$. Isolated points, singular points, and intersections of conjugate non-$\Q$ components contribute only $O(1)$ values of $t_0$.
+
+Let $C_0/\Q$ be the smooth projective normalization of a remaining geometrically integral $1$-dimensional component. The morphism $\Phi$ extends to $\psi=[f_1:f_2:f_3:f_4]:C_0\to\PP^3$ with base-point-free generating sections $f_1,f_2,f_3,f_4\in H^0(C_0,L)$ ($D_0:=\deg L>0$) satisfying $\sum_{i=1}^4 f_i=0$. Regardless of any common zeros canceling between $r^9-1$ and $s^9-1$ inside $F$, the ratios of regular sections satisfy $f_1/f_2=-r^9$ and $f_3/f_4=-s^9$ identically, so
+\begin{equation}
+\label{eq:d0-lower}
+  D_0 \;=\; \deg L \;\ge\; \max\bigl(\deg(r^9),\,\deg(s^9)\bigr) \;=\; 9\max(\deg r,\deg s) \;\ge\; 9.
+\end{equation}
+For each geometric point $Q\in C_0(\Qbar)$, put $v_Q:=\ord_Q(F)$. Call $Q$ a \emph{mark} if $9\nmid v_Q$, let $M\subset C_0(\Qbar)$ be the set of marks ($l:=|M|$), put $g_Q:=\gcd(9,|v_Q|)\in\{1,3\}$ for $Q\in M$, let $g:=g(C_0)$, and define the weighted Euler characteristic
+\[
+  \chi \;:=\; 2g - 2 + l - \frac{1}{9}\sum_{Q\in M} g_Q.
+\]
+
+\begin{proposition}[Weighted Wronskian lower bound on $\chi$]
+\label{prop:weighted-wronskian}
+Apart from curve components on which $F$ is a signed ninth power (which contribute only $t_0=1$), we have
+\[
+  g=0 \;\Longrightarrow\; \chi \;\ge\; \frac{10}{3}, \qquad\qquad g=1 \;\Longrightarrow\; \chi \;>\; 0.
+\]
+\end{proposition}
+
+\begin{proof}
+Let $V:=\spn_{\Qbar}\{f_1,f_2,f_3,f_4\}\subseteq H^0(C_{0,\Qbar},L)$; as before, $\dim V\in\{2,3\}$.
+
+\smallskip\noindent
+\textbf{Case 1: $\dim V=3$.} Both $r$ and $s$ are nonconstant (a constant ratio would impose a second independent linear relation). Every three of $f_1,f_2,f_3,f_4$ form a basis of $V$, and their $3\times 3$ Wronskian $W\in H^0(C_0,L^{\otimes 3}\otimes K_{C_0}^{\otimes 3})$ is nonzero of degree $\deg W=3D_0+6g-6$, with $\ord_Q W$ independent of the chosen triple. At $Q\in C_0(\Qbar)$, let $m_i:=\ord_Q(f_i)\ge 0$. Because $\{f_i\}$ has no common zero and a single nonvanishing term cannot sum to zero, at least two $m_i$ equal $0$. Moreover $m_1\equiv m_2\pmod 9$ (since $f_1/f_2=-r^9$), $m_3\equiv m_4\pmod 9$ (since $f_3/f_4=-s^9$), and $m_4-m_2=\ord_Q(f_4/f_2)=\ord_Q(-F)=v_Q$. Always compute $\ord_Q W$ using a triple containing all vanishing $f_i$, and put $\delta_Q:=\sum_{i=1}^4 m_i - \ord_Q W$.
+\begin{itemize}[leftmargin=1.5em]
+\item \emph{Unmarked $Q$ ($9\mid v_Q$):} If one vanishing order is in $\{1,2\}$ and another in $\{3,4\}$, then $m_1\equiv m_2\equiv 0$ and $m_3\equiv m_4\equiv 0\pmod 9$; if both vanishings lie in the same pair, the other pair has $m=0$ and $9\mid v_Q$ again forces all $m_i\equiv 0\pmod 9$. Each positive order $\ge 9$ loses at most $2$ under two differentiations, so $\delta_Q\le\frac{2}{9}\sum_{i=1}^4 m_i$.
+\item \emph{Marked $Q$ ($9\nmid v_Q$):} Vanishing cannot split across $\{1,2\}$ and $\{3,4\}$ (otherwise $m_2\equiv m_4\equiv 0\pmod 9\implies 9\mid v_Q$). Hence one pair consists of units ($m=0$) and the other pair has two positive orders $m,m'\ge g_Q$ with $m\equiv m'\pmod 9$.
+  \begin{itemize}[leftmargin=1.2em]
+  \item If $m=m'$ (\emph{equal orders}): in local parameter $z$ at $Q$, write the two vanishing columns as $z^m u_1(z)$ and $z^m u_2(z)$ ($u_1(0),u_2(0)\ne 0$). Subtracting $\frac{u_2(0)}{u_1(0)}$ times the first column from the second preserves $W$ and raises the second column's order to $\tilde{m}\ge m+1$. Since the third column in the triple is regular ($m=0$) and the two derivative orders applied to the two vanishing columns in any term of the $3\times 3$ determinant are distinct elements of $\{0,1,2\}$, their sum is at most $1+2=3$, giving $\ord_Q W\ge m+(m+1)-3=2m-2$, i.e., **$\delta_Q\le 2$**!
+  \item If $m\ne m'$ (\emph{unequal orders}): since $m\equiv m'\pmod 9$, $|m-m'|\ge 9$, so $m+m'\ge 2g_Q+9$, and the trivial loss $\delta_Q\le 1+2=3$ satisfies $3 < 4 \le 2+\frac{2}{9}(m+m'-2g_Q)$.
+  \end{itemize}
+  In both subcases, every mark $Q\in M$ satisfies
+  \begin{equation}
+  \label{eq:mark-loss}
+    \delta_Q \;\le\; 2 + \frac{2}{9}\Bigl(\sum_{i=1}^4 m_i - 2g_Q\Bigr).
+  \end{equation}
+\end{itemize}
+Summing $\ord_Q W = \sum_{i=1}^4 m_i - \delta_Q$ over all $Q\in C_0(\Qbar)$ using $\sum_Q m_i = D_0$ and $\deg W=3D_0+6g-6$ yields
+\begin{equation}
+\label{eq:global-wronskian}
+  \frac{D_0}{9} + 6 - 6g \;\le\; 2l - \frac{4}{9}\sum_{Q\in M} g_Q.
+\end{equation}
+
+At $g=1$, \eqref{eq:d0-lower} makes the left-hand side of \eqref{eq:global-wronskian} $\ge 1>0$, forcing $l\ge 1$; since $g_Q\le 3$, $\chi = \sum_{Q\in M}(1-g_Q/9)\ge \frac{2}{3}l\ge\frac{2}{3}>0$.
+
+Suppose now $g=0$. Let $G:=\sum_{Q\in M}g_Q$. By \eqref{eq:d0-lower}, the left-hand side of \eqref{eq:global-wronskian} is $\ge 7$, while each mark contributes at most $2-4/9=14/9$ to the right-hand side; hence $7\le \frac{14}{9}l\implies l\ge 5$. Moreover, since $g_Q=\gcd(9,|v_Q|)\in\{1,3\}$ is odd, $9-g_Q\in\{6,8\}$ is even, so $9\chi=-18+\sum_{Q\in M}(9-g_Q)\in 2\Z$, i.e., **$\chi\in\frac{2}{9}\Z$**.
+\begin{itemize}[leftmargin=1.5em]
+\item If $l\ge 7$: \eqref{eq:global-wronskian} gives $\frac{4}{9}G\le 2l-7\implies \frac{1}{9}G\le \frac{l}{2}-\frac{7}{4}$, so $\chi = -2+l-\frac{1}{9}G \ge \frac{l}{2}-\frac{1}{4}\ge\frac{13}{4}=\frac{29.25}{9}$. Since $\chi\in\frac{2}{9}\Z$, $\chi\ge\frac{30}{9}=\frac{10}{3}$.
+\item If $l=5$: since $G\ge 5$, \eqref{eq:global-wronskian} gives $\frac{D_0}{9}\le 10-6-\frac{20}{9}=\frac{16}{9}<2$, so \eqref{eq:d0-lower} forces $\deg r=\deg s=1$. On $\PP^1_{\Qbar}$, $r^9-1$ has $9$ simple zeros $Z_r$ (order $+1$) and one pole of order $-9\equiv 0\pmod 9$, and similarly for $s^9-1$. Even if a pole of $r$ coincides with a zero of $s^9-1$ ($v_Q=-9-1=-10\equiv -1\pmod 9$), at every point $Q\in\PP^1$ we have $v_Q\equiv \mathbf{1}_{Q\in Z_r}-\mathbf{1}_{Q\in Z_s}\pmod 9$. Hence $M=Z_r\triangle Z_s$, whose cardinality $l=18-2|Z_r\cap Z_s|$ is \emph{even}, contradicting $l=5$.
+\item If $l=6$: if some $g_Q=3$, then $G\ge 3+5=8$, so \eqref{eq:global-wronskian} gives $\frac{D_0}{9}\le 12-6-\frac{32}{9}=\frac{22}{9}<3$, forcing $\deg r,\deg s\le 2$ by \eqref{eq:d0-lower}. For a map $r:\PP^1\to\PP^1$ of degree $\le 2$, poles of $r^9-1$ have order $\in\{-9,-18\}$ ($\equiv 0\pmod 9$), while every zero of $r^9-1=\prod_{j=0}^8(r-\zeta_9^j)$ lies in a single factor of degree $\le 2$, hence has multiplicity $\in\{1,2\}$. Thus $\ord_Q(r^9-1)\bmod 9\in\{0,1,2\}$ everywhere, and similarly for $s^9-1$, so $v_Q\bmod 9$ has a representative in $\{0,1,2\}-\{0,1,2\}=\{-2,-1,0,1,2\}$. None of $\{\pm 1,\pm 2\}$ has $\gcd$ equal to $3$ with $9$, a contradiction. Therefore all $6$ marks have $g_Q=1$, $G=6$, and $\chi=-2+6-\frac{6}{9}=\frac{10}{3}$.
+\end{itemize}
+
+\smallskip\noindent
+\textbf{Case 2: $\dim V=2$ (pencil).} If both $r,s$ vary, $(f_1,f_2)$ and $(f_3,f_4)$ each span $V$ without base points, so all four sections cut out fibers with multiplicities divisible by $9$. At least $3$ distinct fibers yield $2g-2\ge -2D_0+3\cdot\frac{8}{9}D_0=\frac{2}{3}D_0>0\implies g\ge 2$; two distinct fibers force cross-cancellation ($f_1+f_3=0$ or $f_1+f_4=0$), making $F=(r/s)^9$ or $F=1$, hence $t_0=1$. Finally, if only one of $r,s$ varies, it generates $\Qbar(C_0)\cong\Qbar(T)$ ($g=0$) while the other is a constant $\ne\mu_9$, giving $9$ simple marks ($l=9$, $G=9$) and $\chi=-2+9-1=6\ge 10/3$.
+\end{proof}
+
+\subsection{Counting twists on each curve and extensions}
+
+\begin{proof}[Proof of Theorem~\ref{thm:injection}]
+\textbf{(a)} On components of genus $g\ge 2$, Lemma~\ref{lem:belyi-curve} (using only $n=2$ $\mathsf{SHABC}$) gives $C_0(\Q)$ finite, contributing $O(1)$ values of $t_0$. Assume $g\in\{0,1\}$ and $C_0(\Q)\ne\emptyset$, and fix a degree-$1$ logarithmic height $h_1$ on $C_0$. By van Frankenhuijsen \cite[Theorem~6.1]{vFranken07} (the same rational Belyi folding used in Lemma~\ref{lem:belyi-curve} sending the $\Gal(\Qbar/\Q)$-stable mark set $M$ into $\{0,1,\infty\}$ and applying $n=2$ $\mathsf{SHABC}$), for every $\delta>0$,
+\begin{equation}
+\label{eq:truncated-abc}
+  (2g - 2 + l - \delta)h_1(P) \;\le\; N_M^{(1)}(P) + O_\delta(1), \qquad P\in C_0(\Q)\setminus M(\Q),
+\end{equation}
+where $N_M^{(1)}(P)$ is the normalized truncated counting function of $M$ outside a finite set $S_{\mathrm{bad}}$ of bad places. Pass to a fixed splitting field $K/\Q$ of $M$ and enlarge $S_{\mathrm{bad}}$ so that the marked sections are pairwise disjoint outside $S_{\mathrm{bad}}$ with exact orders $v_Q$. Suppose $F(P)=t_0 w^9$ ($w\in\Q^\times$).
+\begin{itemize}[leftmargin=1.5em]
+\item At any prime $p\mid U$ ($U=\prod_{p\mid t_0}p$), above each $v\mid p$ in $K$ ($p\notin S_{\mathrm{bad}}$) the point $P$ meets at most one mark $Q\in M$, so the total normalized contribution of primes dividing $t_0$ to $N_M^{(1)}(P)$ is at most $\sum_{p\mid U}\frac{1}{[K:\Q]}\sum_{v\mid p}\log Nv = \log U \le \log t_0$.
+\item At any good place $v\nmid t_0$ where $P$ meets $Q\in M$ to depth $j\ge 1$, the $v$-adic valuation of $F(P)=t_0 w^9$ equals $v_Q j$ and is divisible by $9$. Hence $\frac{9}{g_Q}\mid j$, so the truncated weight $1$ satisfies $1\le \frac{g_Q}{9}j$. Summing over $Q\in M$ bounds the prime-to-$t_0$ part of $N_M^{(1)}(P)$ by $(\frac{1}{9}\sum_{Q\in M}g_Q + \delta)h_1(P)+O_\delta(1)$.
+\end{itemize}
+Combining with \eqref{eq:truncated-abc} yields
+\begin{equation}
+\label{eq:chi-bound}
+  (\chi - 2\delta)h_1(P) \;\le\; \log U + O_\delta(1) \;\le\; \log t_0 + O_\delta(1).
+\end{equation}
+In genus~$1$, $\chi>0$ (Proposition~\ref{prop:weighted-wronskian}); choosing $\delta=\chi/4$ gives $h_1(P)\ll \log t_0+1$, so by the quadraticity of the canonical N\'eron--Tate height and the Mordell--Weil theorem there are $O((1+\log T)^{\rk C_0(\Q)/2})$ rational points for $t_0\le T$. In genus~$0$, $C_0\cong\PP^1_{\Q}$ and $\chi\ge 10/3$, so $H_{\PP^1}(P)\ll_\eta t_0^{3/10+\eta/3}$, yielding $O_\eta(T^{3/5+\eta})$ rational points $P\in\PP^1(\Q)$ (each determining at most one $t_0$). Adding the off-locus count $O(T^{5/9}\log(2T))$ ($5/9<3/5$) shows there are $O_\eta(T^{3/5+\eta})$ bad ninth-power-free $t_0\le T$. Finally, summing over $t=t_0 v^9\le B$ gives $\sum_{v\ge 1} O_\eta((B/v^9)^{3/5+\eta}) = O_\eta(B^{3/5+\eta})$ since $9(3/5+\eta)>1$.
+
+\smallskip\noindent
+\textbf{(b)} For fixed odd $N\ge 11$, replacing $9$ by $N$ with tiny $\varepsilon>0$ gives $(RS)^{N/2-2-2\varepsilon}\ll t_0^{1/2+\varepsilon}$, contributing $O_{N,\eta}(T^{2/(N-4)+\eta})$ off-locus exceptions. On curves, with $g_Q=\gcd(N,|v_Q|)$ ($N\nmid v_Q$) and $\chi=2g-2+l-\frac{1}{N}\sum g_Q$, \eqref{eq:global-wronskian} becomes $(1-\frac{8}{N})D_0+6-6g\le 2l-\frac{4}{N}\sum g_Q$. For $g=0$ with both $r,s$ varying, let $a_0=\max(\deg r,\deg s)\ge 1$ ($D_0\ge Na_0$). If $a_0\ge 2$, using $g_Q\ge 1$ gives $l\ge\lceil\frac{2N-10}{2-4/N}\rceil = N-3$ (as $\frac{2N-10}{2-4/N}=N-3-\frac{6}{N-2}$) and $\chi\ge \frac{l-1}{2}+\frac{N-8}{2}\ge N-6$. If $a_0=1$, take $r$ as parameter on $\PP^1_{\Q}$ and $s=\phi(r)$ ($\deg\phi=1$ over $\Q$). Since $N$ is odd, there is a Galois automorphism $\tau\in\Gal(\Q(\zeta_N)/\Q)$ squaring $\mu_N$; at any common root $\alpha$ of $r^N=1$ and $\phi(r)^N=1$, $\phi(\alpha^2)=\tau(\phi(\alpha))=\phi(\alpha)^2$. Clearing denominators of $\phi(r^2)=\phi(r)^2$ yields degree $\le 4$: either it vanishes identically (forcing the unique zero and pole of $\phi$ to be squaring-invariant, so $\phi(r)\in\{r,1/r\}$, both giving $t_0=1$), or $|Z_r\cap Z_s|\le 4$, leaving $l=|Z_r\triangle Z_s|\ge 2N-8$ weight-$1$ marks and $\chi\ge -2+(2N-8)(1-\frac{1}{N})>N-6$. Thus $H_{\PP^1}(P)\ll t_0^{1/(N-6)+\eta/3}$, giving $O_{N,\eta}(B^{2/(N-6)+\eta})$ bad $t\le B$ (since $\frac{2}{N-4}<\frac{2}{N-6}$).
+
+\smallskip\noindent
+\textbf{(c)} For reduced positive rationals $t=p/q$ ($\max(p,q)\le B$, $\gcd(p,q)=1$), write $p=p_0 u^9$ and $q=q_0 v^9$ with $p_0,q_0\in\Z_{\ge 1}$ ninth-power-free and coprime, and let $U:=\prod_{\ell\mid p_0 q_0}\ell\le p_0 q_0\le B^2$. Note that in both the off-locus argument and \eqref{eq:chi-bound}, only primes of nonzero valuation modulo~$9$ (namely primes dividing $U$) enter the bad radical factor, so there are at most $O_{\eta'}(T^{3/5+\eta'})$ bad ninth-power classes with $U\le T$. Given a class and its radical $U$, at each prime $\ell\mid U$ there are $2$ choices ($\ell\mid p_0$ vs.\ $\ell\mid q_0$), fixing the exponent $\in\{1,\dots,8\}$ from the class mod~$(\Q^\times)^9$, so there are $2^{\omega(U)}\ll_{\delta'} U^{\delta'}$ pairs $(p_0,q_0)$, \emph{every one of which satisfies $p_0 q_0\ge U$}. For fixed $(p_0,q_0)$, the number of $(u,v)\in\Z_{\ge 1}^2$ with $p_0 u^9\le B$ and $q_0 v^9\le B$ is at most $\lfloor(B/p_0)^{1/9}\rfloor\lfloor(B/q_0)^{1/9}\rfloor\le B^{2/9}(p_0 q_0)^{-1/9}\le B^{2/9}U^{-1/9}$. Summing dyadically over $U\sim T=2^k\le B^2$ gives
+\[
+  \sum_{T=2^k\le B^2} T^{3/5+\eta'}\cdot T^{\delta'}\cdot B^{2/9}T^{-1/9} \;=\; B^{2/9}\sum_{T=2^k\le B^2} T^{22/45+\eta'+\delta'} \;\ll_\eta\; B^{2/9+44/45+\eta} \;=\; B^{6/5+\eta}.\qedhere
+\]
+\end{proof}
+
+% ============================================================================
+\section{Higher-Order $B_h$ Polynomials and Simultaneous Power Uniqueness}
+\label{sec:higher}
+% ============================================================================
+
+To separate external arithmetic inputs cleanly, we record the exact bounded-degree empty-boundary case of \cite[Theorem~A]{OAIVojta} used only in this section:
+
+\begin{definition}[External Hypothesis $\mathsf{Vojta}_{\mathrm{bd}}$]
+\label{def:vojta-bd}
+Let $\mathsf{Vojta}_{\mathrm{bd}}$ denote the statement that for every number field $K$, every smooth projective geometrically integral variety $Y/K$ of general type ($K_Y$ big), every integer $b\ge 1$, and every $\varepsilon>0$, there exist a proper Zariski-closed subset $Z\subsetneq Y$ and a constant $C$ such that every algebraic point $P\in(Y\setminus Z)(\Qbar)$ with $[K(P):K]\le b$ satisfies $(1-\varepsilon)h_{K_Y}(P)\le \frac{\log|\Disc K(P)|}{[K(P):\Q]}+C$.
+\end{definition}
+
+\begin{lemma}[Multi-variable jet wedge and general type]
+\label{lem:jet-wedge}
+Let $Y/\Qbar$ be a smooth projective integral variety of dimension $s\ge 1$ equipped with a big, base-point-free line bundle $L$ generated by $\ell\ge 3$ nonzero sections $X_1,\dots,X_\ell\in H^0(Y,L)$ satisfying a minimal $\Qbar$-linear dependence $\sum_{i=1}^\ell c_i X_i^d=0$ ($c_i\in\Qbar^\times$). If $d>\ell(\ell-2)$, then $Y$ is of general type.
+\end{lemma}
+
+\begin{proof}
+Put $r:=\ell-1\ge 2$ and $q:=\ell-2\ge 1$. Because $\sum_{i=1}^\ell c_i X_i^d=0$ is a minimal linear relation, any $r$ of the sections $X_1^d,\dots,X_\ell^d$ are $\Qbar$-linearly independent, and taking their order-$q$ principal-parts wedge defines a section $\omega\in H^0(Y,\bigwedge^r J^q(L^{\otimes d}))$ whose change under replacing the omitted column is multiplication by $\pm c_\ell/c_k\in\Qbar^\times$. Choosing $r$ general smooth points of $Y$ where the evaluation vectors of $(X_1^d,\dots,X_r^d)$ are linearly independent and cutting out a smooth complete-intersection curve through them by Bertini's theorem reduces nonvanishing of $\omega$ to the characteristic-$0$ curve Wronskian of order $q=r-1$, which is nonzero; hence $\omega\ne 0$.
+
+Along any prime divisor $D\subset Y$, since $\{X_1,\dots,X_\ell\}$ is base-point-free, some $X_k$ is a local unit along $D$ ($\ord_D X_k=0$). Computing $\omega$ via the $r$ columns $i\ne k$, for every $i\ne k$ with $a_i:=\ord_D X_i\ge 1$, every derivative through order $q$ of $X_i^d$ is divisible in $\OO_{Y,D}$ by $X_i^{d-q}$ (since $da_i-q\ge(d-q)a_i$ as $q(a_i-1)\ge 0$). Thus $\omega$ is divisible by $\prod_{i=1}^\ell X_i^{d-q}$ in codimension~$1$, hence everywhere on smooth $Y$, giving a nonzero morphism $L^{\otimes\ell(d-q)}\to\bigwedge^r J^q(L^{\otimes d})$. Filtering $J^q(L^{\otimes d})$ by $L^{\otimes d}\otimes\Sym^j\Omega_Y^1$ ($0\le j\le q$), a nonzero associated graded homomorphism maps $L^{\otimes\ell(d-q)}$ into $L^{\otimes rd}\otimes\bigotimes_{j=0}^q\bigwedge^{r_j}(\Sym^j\Omega_Y^1)$ with $\sum_{j=0}^q r_j=r$. Because the $j=0$ piece $\OO_Y$ has rank~$1$, $\bigwedge^{r_0}\OO_Y=0$ for $r_0\ge 2$, forcing $r_0\le 1$ and $b_0:=\sum_{j=1}^q j r_j\ge r-1\ge 1$. Since exterior powers embed as direct summands of tensor powers in characteristic~$0$, twisting by $L^{\otimes(-rd)}$ yields a nonzero map $L^{\otimes(d-\ell q)}\hookrightarrow(\Omega_Y^1)^{\otimes b_0}$. Because $d-\ell q=d-\ell(\ell-2)\ge 1$ and $L$ is big, $Y$ is of general type by Campana--P\u{a}un \cite{CampanaPaun19} (in Schnell's formulation \cite[Theorem~1]{Schnell17}).
+\end{proof}
+
+\begin{proposition}[Joint finiteness across all exponents $N\ge(m-1)^2$]
+\label{prop:joint-finiteness}
+Assume $\mathsf{Vojta}_{\mathrm{bd}}$. Fix $m\ge 2$ and $a_1,\dots,a_m\in\Q^\times$, and put $d:=(m-1)^2$.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2em]
+\item For any fixed number field $F\subset\R$, there are only finitely many pairs $(N,[x_1:\dots:x_m])\in\Z_{\ge d}\times\PP^{m-1}(F)$ with $x_i\in F_{>0}$ not all equal and $\sum_{i=1}^m a_i x_i^N=0$ having no vanishing nonempty proper subsum (\emph{nondegenerate}).
+\item For any degree bound $b\ge 1$, there exists $N_\ast(m,\mathbf{a},b)$ such that for all $N\ge N_\ast(m,\mathbf{a},b)$, no nondegenerate nonconstant solution $[x_1:\dots:x_m]$ exists with $x_i\in\R_{>0}\cap\Qbar$ and $[\Q(x_i):\Q]\le b$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For $m=2$, $(x_1/x_2)^N=-a_2/a_1$ fixes $h(x_1/x_2)=\frac{1}{N}h(-a_2/a_1)$, and positivity rules out roots of unity ($x_1\ne x_2$), so Northcott's theorem proves both claims. Assume $m\ge 3$.
+
+First fix a single exponent $N\ge d$. If infinitely many nondegenerate nonconstant directions occurred in bounded degree, pass to a subsequence Zariski-dense in an irreducible positive-dimensional subvariety $W$ of minimal dimension. Grouping $X_1^N,\dots,X_m^N$ on $W_{\Qbar}$ into proportionality classes, linear independence of class representatives would force $\sum_{i=1}^m a_i X_i^N=0$ to cancel class-by-class, giving either a single class (making $[X_1:\dots:X_m]$ constant, impossible) or a proper vanishing subsum (violating nondegeneracy). Hence there is a minimal linear dependence of length $3\le\ell\le m$. Projecting $W$ onto those $\ell$ coordinates and resolving singularities produces a smooth projective $Y$ (over a fixed number field $K$) of general type by Lemma~\ref{lem:jet-wedge}, since $N\ge(m-1)^2\ge(\ell-1)^2>\ell(\ell-2)$. On $Y$, the lifted points lie in a fixed bounded degree with bounded discriminant while $h_L(Q_j)\to\infty$ by Northcott, contradicting $\mathsf{Vojta}_{\mathrm{bd}}$ (since bigness of $K_Y$ gives $h_{K_Y}\gg h_L-O(1)$ off a fixed proper closed set).
+
+Suppose next a sequence of nondegenerate nonconstant solutions $(N_j,[x_{1j}:\dots:x_{mj}])$ satisfied $N_j\to\infty$ with $[\Q(x_{ij}):\Q]\le b$ and $x_{ij}>0$. Define the positive real radicals $z_{ij}:=(x_{ij}^{1/d})^{N_j}>0$. Crucially, every tuple $[z_{1j}:\dots:z_{mj}]$ lies on the \emph{single fixed degree-$d$ hypersurface} $\sum_{i=1}^m a_i Z_i^d=0$! Extracting a minimal-dimension Zariski-dense subsequence and projecting to a minimal dependence $I\subseteq\{1,\dots,m\}$ ($|I|=\ell\ge 3$) with smooth resolution $Y/K$ ($d>\ell(\ell-2)$) as above, the algebraic identities $(\alpha_{ij})^d=x_{ij}$ and $z_{ij}=\alpha_{ij}^{N_j}$ hold at every place of $\Q(\alpha_{1j},\dots,\alpha_{mj})$, yielding the \emph{exact} Weil height identity
+\[
+  h\bigl([z_{ij}]_{i\in I}\bigr) \;=\; \frac{N_j}{d}\,h\bigl([x_{ij}]_{i\in I}\bigr),
+\]
+with $h([x_{ij}]_{i\in I})\ge c_0(b,m)>0$ uniformly by Northcott (since $x_{ij}>0$ cannot have nontrivial root-of-unity ratios). Fix $i_0\in I$. Over the open isomorphism locus of $Y$, the field of definition $K(Q_j)$ of the lifted point $Q_j\in Y$ is contained in $L_j:=K\bigl((x_{ij}/x_{i_0 j})^{1/d}:i\in I\bigr)$ because $z_{ij}/z_{i_0 j}=((x_{ij}/x_{i_0 j})^{1/d})^{N_j}\in L_j$. Note $[L_j:\Q]\le[K:\Q]b^\ell d^{\ell-1}$ is bounded independently of $j$, and adjoining a bounded-coefficient separating linear combination of generators (cleared to an algebraic integer via its primitive minimal polynomial leading coefficient) bounds $\frac{\log|\Disc K(Q_j)|}{[K(Q_j):\Q]}\le\frac{\log|\Disc L_j|}{[L_j:\Q]}\ll h([x_{ij}]_{i\in I})+1 = \frac{d}{N_j}h_L(Q_j)+1 = o(h_L(Q_j))$ as $N_j\to\infty$, again contradicting $\mathsf{Vojta}_{\mathrm{bd}}$. Combining fixed-$N$ finiteness in $[d,N_\ast)$ with emptiness for $N\ge N_\ast$ proves~(i) and~(ii).
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:higher}]
+Put $m:=2h$. Given any nontrivial equality $\sum_{u=1}^h z_u^N=\sum_{v=1}^h w_v^N$ of distinct multisets of positive $N$-th powers (or nonnegative powers after dropping zeros), cancel all common terms between the two sides and extract a minimal nonempty zero subsum $\sum_{i\in J}\epsilon_i y_i^N=0$ ($\epsilon_i\in\{\pm 1\}$; collecting repeated bases on the same side gives nonzero integer coefficients $a_i\in\{-(h),\dots,h\}\setminus\{0\}$ on $|J|\le 2h$ pairwise distinct positive bases, so the subsum is nonconstant and nondegenerate). Over the finite list of coefficient patterns of length $\le 2h$, Proposition~\ref{prop:joint-finiteness}(ii) eliminates all such subsums for $N\ge N_0(h)$, proving~(b), while Proposition~\ref{prop:joint-finiteness}(i) for $F=\Q$ produces a single finite list of primitive integer directions across \emph{all} $N\ge(2h-1)^2$; choosing $M\ge 2$ larger than the selected coordinate difference on every direction in that finite list eliminates all collisions of $(1+MX)^N$ simultaneously for all $N\ge(2h-1)^2$ just as in Section~\ref{sec:erdos324}, proving~(a). Finally, for $\sum_{j=0}^{r-1}3^j X_j^N=\sum_{j=0}^{r-1}3^j Y_j^N$ at large odd $N$, decomposing into minimal zero subsums over the finite list of signed $3^j$ coefficients forces every minimal subsum to be supported on a single positive magnitude $|X|=u>0$, where the net slot coefficients $d_j\in\{-2,-1,0,1,2\}$ satisfy $\sum_{j=0}^{r-1}d_j 3^j=0$; since $2\sum_{i<j}3^i=3^j-1<3^j$, every $d_j=0$, recovering $(X_0,\dots,X_{r-1})=(Y_0,\dots,Y_{r-1})$ and proving~(c).
+\end{proof}
+
+% ============================================================================
+\section{Unconditional Sharp Bound of Three for Power Diophantine Tuples}
+\label{sec:tuples}
+% ============================================================================
+
+We now give the completely unconditional proof of Theorem~\ref{thm:tuples}. Note first that if $\mathcal{P}_k:=\{m^k:m\in\Z_{>0}\}$ is $B_{h_2}$, then padding any $h_1$-term collision ($h_1\le h_2$) by adding $(h_2-h_1)\cdot 1^k$ to both sides shows $\mathcal{P}_k$ is also $B_{h_1}$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:tuples}]
+\textbf{(a)} Suppose for contradiction that $0<a<b<c<d$ are four integers with $xy+n\in\mathcal{P}_k\cup\{0\}$ for all six pairs ($n\ne 0$). Group the six shifted products into opposite pairs:
+\[
+  (u_1,v_1)=(ab+n,cd+n),\qquad (u_2,v_2)=(ac+n,bd+n),\qquad (u_3,v_3)=(ad+n,bc+n),
+\]
+and set $P_i:=u_i v_i\in\mathcal{P}_k\cup\{0\}$, $S_i:=u_i+v_i$, and $C:=abcd-n^2$. Direct expansion gives the linear identity
+\begin{equation}
+\label{eq:ps-linear}
+  P_i \;=\; abcd + n(u_i+v_i-2n) + n^2 \;=\; n S_i + C \qquad (i=1,2,3).
+\end{equation}
+Notice $S_1-S_2=(a-d)(b-c)>0$, $S_2-S_3=(a-b)(c-d)>0$, and $S_1-S_3=(a-c)(b-d)>0$; since $n\ne 0$, $P_1,P_2,P_3$ are pairwise distinct! Multiplying \eqref{eq:ps-linear} cyclically (indices mod~$3$) gives
+\begin{equation}
+\label{eq:six-term-moment1}
+  \sum_{i=1}^3 P_i S_{i+1} \;=\; \sum_{i=1}^3(nS_i+C)S_{i+1} \;=\; \sum_{i=1}^3 P_i S_{i-1}.
+\end{equation}
+Since $P_i S_j = (u_i v_i)u_j + (u_i v_i)v_j$ and $\mathcal{P}_k\cup\{0\}$ is multiplicatively closed, \eqref{eq:six-term-moment1} equates two sums of \emph{six} $k$-th powers:
+\[
+  \sum_{i=1}^3\bigl(P_i u_{i+1} + P_i v_{i+1}\bigr) \;=\; \sum_{i=1}^3\bigl(P_i u_{i-1} + P_i v_{i-1}\bigr).
+\]
+What if one of the six shifted products vanishes? Since $ab<ac<\min(ad,bc)<\max(ad,bc)<bd<cd$, \emph{at most the single smallest term $u_1=ab+n$ can equal $0$}, while $v_1,u_2,v_2,u_3,v_3$ are all strictly positive!
+\begin{itemize}[leftmargin=1.5em]
+\item If $u_1>0$: all twelve summands in \eqref{eq:six-term-moment1} lie in $\mathcal{P}_k$, so the $B_6$ property of $\mathcal{P}_k$ forces equality of the two $6$-element multisets $\{P_i u_{i+1}, P_i v_{i+1}\}_{i=1}^3 = \{P_i u_{i-1}, P_i v_{i-1}\}_{i=1}^3$.
+\item If $u_1=0$: then $P_1=0$, and exactly three summands on the left ($P_2 u_3, P_2 v_3, P_3 v_1$) and three summands on the right ($P_3 u_2, P_3 v_2, P_2 v_1$) are strictly positive, while the remaining three on each side vanish! Since $B_6\implies B_3$ on $\mathcal{P}_k$, the two $3$-element positive multisets are equal, hence the full $6$-element multisets (including the three zeros on each side) are again equal!
+\end{itemize}
+Taking the sum of squares of the $6$-element multisets therefore yields
+\begin{equation}
+\label{eq:moment2-zero}
+  \sum_{i=1}^3 P_i^2\Bigl[(u_{i+1}^2+v_{i+1}^2) - (u_{i-1}^2+v_{i-1}^2)\Bigr] \;=\; 0.
+\end{equation}
+On the other hand, solving \eqref{eq:ps-linear} for $S_i=(P_i-C)/n$ gives
+\[
+  u_i^2 + v_i^2 \;=\; S_i^2 - 2P_i \;=\; \frac{P_i^2 - 2(C+n^2)P_i + C^2}{n^2} \;=\; \frac{P_i^2 - 2abcd\,P_i + C^2}{n^2}.
+\]
+Substituting into \eqref{eq:moment2-zero}, the $P_j^2$ and $C^2$ terms cancel cyclically ($\sum_i P_i^2(P_{i+1}^2-P_{i-1}^2)=0$ and $\sum_i P_i^2(1-1)=0$), leaving the Vandermonde determinant
+\[
+  0 \;=\; -\frac{2abcd}{n^2}\sum_{i=1}^3 P_i^2(P_{i+1}-P_{i-1}) \;=\; \frac{2abcd}{n^2}(P_2-P_1)(P_3-P_1)(P_3-P_2) \;\ne\; 0,
+\]
+a contradiction!
+
+For the $(2,3)$ bipartite claim ($0<a_1<a_2$ against $0<c_1<c_2<c_3$), put $U_j=a_1 c_j+n$ and $V_j=a_2 c_j+n$; the $3\times 3$ determinant with rows $(1,1,1)$, $U$, $V$ vanishes, giving $U_1 V_2+U_2 V_3+U_3 V_1 = U_1 V_3+U_3 V_2+U_2 V_1$. At most $U_1=a_1 c_1+n$ can vanish (leaving $2$ positive terms per side, handled by $B_3\implies B_2$), and no positive term on the left equals any on the right because $U_i V_j - U_j V_i = n(a_2-a_1)(c_i-c_j)\ne 0$, contradicting $B_3$.
+
+\smallskip\noindent
+\textbf{(b)} For three vertices, pick three distinct positive rational numbers $q_1,q_2,q_3\in\Q_{>0}$ sufficiently close to~$1$, set $U=q_1^{2k},V=q_2^{2k},W=q_3^{2k}$, and put $n:=U+V+W-\frac{(UV+UW+VW)^2}{4UVW}$. At $U=V=W=1$ we have $n=3-\frac{9}{4}=\frac{3}{4}\in(0,1)$, so by continuity $0<n<\min(U,V,W)$ holds near~$1$, and $U-n=\frac{(UV+UW-VW)^2}{4UVW}$ (and cyclically for $V-n,W-n$) are positive rational squares. Setting $a=\sqrt{(U-n)(V-n)/(W-n)}$, $b=(U-n)/a$, $c=(V-n)/a\in\Q_{>0}$ gives distinct positive rationals with $ab+n=(q_1^2)^k$, $ac+n=(q_2^2)^k$, $bc+n=(q_3^2)^k$, and scaling $(a,b,c)\mapsto D^k(a,b,c)$, $n\mapsto D^{2k}n$ clears all denominators in $\Z_{>0}$. For $(2,2)$, set $(X,Y,Z,W)=(1,2^k,3^k,7^k)$ and $n=(XW-YZ)/(X+W-Y-Z)\in(0,1)$, factor the rank-$1$ positive matrix $\bigl(\begin{smallmatrix}X-n&Y-n\\Z-n&W-n\end{smallmatrix}\bigr)$, rescale by a rational to make the two sides disjoint, and clear denominators by $(D^k,D^{2k})$.
+\end{proof}
+
+% ============================================================================
+\section{The Fermat Octic Obstruction and Direct Witt Simplification}
+\label{sec:octic-witt}
+% ============================================================================
+
+\subsection{Proof of Theorem~\ref{thm:octic}}
+
+Write $S_8:X_0^8+X_3^8=X_1^8+X_2^8\subset\PP^3_{\Q}$. By Shioda and Aoki--Shioda \cite{Shioda82,SSvL10}, $\rho(S_{8,\Qbar})=176$, while the $192$ Fermat lines ($3$ grids of $8\times 8$ lines) span a $\Q$-subspace $V_{\mathrm{lines}}\subset\NS(S_{8,\Qbar})_{\Q}$ of rank~$128$. Because $\Q(2^{1/4})/\Q$ is non-Galois while $\Q(\zeta_{16})/\Q$ is abelian, $2^{1/4}\notin\Q(\zeta_{16})$, so there exists $\sigma\in\Gal(\Qbar/\Q(\zeta_{16}))$ fixing $\Q(\zeta_{16})$ (hence fixing all $192$ line classes) and sending $2^{1/4}\mapsto -2^{1/4}$. Let $M\subset S_8$ be the smooth degree-$8$, genus-$9$ complete intersection $X_0 X_3=(\zeta_8/2^{1/4})X_2^2$, $X_0^4+X_3^4=X_1^4$ ($M^2=-16$). Since $M\cap\sigma M$ is finite ($M\cdot\sigma M=8$), $[M]-[\sigma M]\ne 0$ lies in the $\sigma$-anti-invariant subspace $W^-\subset\NS(S_{8,\Qbar})_{\Q}$. Diagonal stabilizers $(t,c,0,-t)$ ($c\equiv t\pmod 2$) and the sign flip on $X_0$ restrict $[M]-[\sigma M]$ to the single $48$-character Hodge orbit of permutations and $(\Z/8\Z)^\times$-multiples of $(1,4,5,6)\bmod 8$. Since diagonal automorphisms and signed coordinate permutations are defined over $\Q(\zeta_{16})$ and commute with $\sigma$, and $W^-$ is a $\Q$-subspace, $\dim_{\Q}W^-\ge 48$. From $128+48=176=\rho(S_{8,\Qbar})$ and $V_{\mathrm{lines}}\subseteq W^+$, we obtain $W^+=V_{\mathrm{lines}}$; in particular, \emph{every $\Q$-defined divisor class on $S_8$ lies in $V_{\mathrm{lines}}$}.
+
+Suppose now $E\subset S_8$ were a $\Q$-defined geometrically integral nonplanar curve of degree~$4$ and geometric genus~$1$. By Castelnuovo's bound, $E$ is smooth of arithmetic genus~$1$, so $E^2=2g-2-4\deg E=-16$. Projecting from any Fermat line $L$ defines a base-point-free pencil of degree $4-E\cdot L$ on the genus-$1$ curve $E$, forcing $0\le E\cdot L\le 2$. Put $v_L:=E\cdot L-\frac{1}{2}$ across all $192$ lines ($3$ grids of $64$ lines); on each grid $\sum E\cdot L=8\deg E=32$ and $E\cdot L\in\{0,1,2\}$, so $(E\cdot L)(E\cdot L-2)\le 0$ gives $\sum_{\mathrm{grid}}v_L^2 = \sum_{\mathrm{grid}}\bigl((E\cdot L-\tfrac{1}{2})^2\bigr) \le 2\sum_{\mathrm{grid}}E\cdot L - 64\cdot\frac{1}{4} = 64 - 16 = 48$, giving $\|v\|^2\le 3\cdot 48=144$ with equality iff $E\cdot L\in\{0,2\}$ for every line~$L$. On the subspace orthogonal to the hyperplane class~$H$, the $192\times 192$ line intersection Gram matrix $G$ has nonzero eigenvalues $\{-8,-16,-24\}$ (multiplicities $108,18,1$), because on each grid $G_{\mathrm{diag}}=-8I$ and every nonconstant cyclic diagonal or anti-diagonal Fourier mode $t,-t,\pm t,\mp t$ appears on at least two grids (giving trace $-16$ or $-24$). Since $E-\frac{1}{2}H\in V_{\mathrm{lines}}$ and $-(E-\frac{1}{2}H)^2 = 16+4-2=18$, we obtain
+\[
+  18 \;=\; -\Bigl(E-\frac{1}{2}H\Bigr)^2 \;\le\; \frac{\|v\|^2}{8} \;\le\; \frac{144}{8} \;=\; 18.
+\]
+Equality forces $E\cdot L\in\{0,2\}$ everywhere and $v\in\ker(G+8I)$, so $\sum E\cdot L=4$ (two occupied lines with $E\cdot L=2$) along every row, column, and cyclic diagonal $(u+v)/2\bmod 8$ of Grid~1 ($X_0=\zeta_{16}^u X_3$, $X_1=\zeta_{16}^v X_2$, $u,v\in(\Z/16\Z)^\times$). Since $\Gal(\Q(\zeta_{16})/\Q)\cong(\Z/16\Z)^\times$ multiplies $(u,v)$ simultaneously by arbitrary odd units, the $16$ occupied lines of Grid~1 form two orbits $v\equiv k_1 u, k_2 u\pmod{16}$ ($k_1\ne k_2$ odd). Yet a single orbit $v\equiv ku\pmod{16}$ hits only one of the four disjoint classes $\{1,3,5,7\}$, $\{2,6\}$, $\{4\}$, $\{0\}$ of $(1+k)u/2\bmod 8$, so two orbits cannot cover all $8$ cyclic diagonals, a contradiction. This proves Theorem~\ref{thm:octic}.
+
+\subsection{Remark on the global ninth-root Witt-digit simplification on $S_9$}
+
+While Section~\ref{sec:erdos324} applies the full statement of $\mathsf{SHABC}$ at $n=3$ (whose proof in \cite{OAISharpHigherAbc} handles radicals via $\approx 2.69\times 10^{12}$ local prime-factorization patterns across varying number fields), on $S_d:x_1^d+x_2^d=x_3^d+x_4^d$ ($d\ge 5$) one already possesses the four global integer $d$-th roots $(x_1,x_2,x_3,x_4)\in\Z_{>0}^4$ ($\gcd=1$). Expanding those four integers directly in base $B_{\mathrm{dig}}=\lfloor\exp(h/(k_0+1))\rfloor+1$ ($h=\log\max_i x_i$) into $4(k_0+1)$ bounded digits and feeding only the $\#\tau=4$ cyclic root frames into the rational ($K=\Q$) case of the simultaneous Witt-jet and finite-obstruction theorems of \cite{OAISharpHigherAbc} recovers the omitted fourth coordinate's local valuation at every prime $p$ directly from the product formula $\log H + \sum_p \min_{j\ne i} v_p(x_j)\log p = \log H + 0 = h$ (since $\gcd(x_1,x_2,x_3,x_4)=1$ implies $\min_{1\le r\le 4}v_p(x_r)=0$, and on the zero-sum locus any unique minimal coordinate valuation is forbidden, so omitting any one coordinate leaves $\min_{j\ne i}v_p(x_j)=0$). With probe scale $E=\max(30,d,\lceil 45d/(d-4)\rceil)$ ($E=81$ at $d=9$, or $E=75$ at jet truncation $\lfloor T/750\rfloor$) and weighted degree bound $\operatorname{wt}(G)+d\,\operatorname{wt}(\Delta)\le dD$, this yields an asymptotic local-sum upper bound with leading coefficient $-\frac{d-4}{3}h<0$ for $d\ge 5$ (reflecting the adjunction coefficient $d-4$ of $K_{S_d}=\OO_{S_d}(d-4)$, with $K_{S_d}\cdot H^2=d(d-4)$), bypassing radicals, prime factorizations, and number-field transfers at the application layer while still relying on the underlying multi-frame Witt and finite-obstruction machinery of \cite{OAISharpHigherAbc}. Note in contrast that any single fixed coordinate frame ($|\mathrm{Alt}|=1$) incurs an unavoidable $+1\cdot Th$ valuation loss at primes dividing the omitted coordinate, and that $\widetilde{V}_f$ is simply connected with zero irregularity ($q=0$) for every $f\in\Z[X]$ of degree $\ge 2$, explaining why classical single-basis subspace and abelian Mordell--Lang methods do not suffice on $S_9$.
+
+% ============================================================================
+\section{Formal Verification in Lean~4}
+\label{sec:lean}
+% ============================================================================
+
+To eliminate formal-semantic ambiguity between informal Diophantine statements and machine-checked specifications, we accompanied the mathematical arguments above with formalizations in Lean~4, publicly available at \url{https://github.com/gdroguski/erdos-324}:
+
+\begin{enumerate}[leftmargin=2em]
+\item \textbf{Single-hypothesis Lean~4.33.1 master proof (\texttt{Erdos324\allowbreak From\allowbreak Sharp\allowbreak Higher\allowbreak Abc.lean}, $8{,}384$~lines, $214$ kernel-verified declarations, $0$~\texttt{sorry}):} Against the official target \texttt{Erdos324.erdos\_324} in \texttt{FormalConjectures} (\texttt{leanprover/lean4:v4.33.1}, \cite{FormalConjectures324}), we formalized token-for-token the definitions \texttt{normalizedLogDiscriminant}, \texttt{cost}, \texttt{charge}, \texttt{tupleHeight}, \texttt{radical}, \texttt{ratioField}, and \texttt{SharpHigherAbcProp} from Sutherland's MIT audit specification \cite{SutherlandABC}, and proved \texttt{erdos\_324\_of\_sharpHigherAbc : SharpHigherAbcProp $\to$ type\_of\% @Erdos324.erdos\_324} in one self-contained file with \emph{zero} auxiliary geometric, curve-finiteness, Belyi, or Faltings hypotheses. Every step---including the collective-$\gcd=1$ rational height and radical evaluations at $F=E=\Q$, homogeneous non-divisibility $F_n\nmid Q$ on $S_n$, Hurwitz-free $S_9$ Wronskian and pencil ramification bounds, rational Belyi folding, Weak Riemann--Roch single-pole detectors, double-Eisenstein irreducibility of $T_0^9+T_1^9-T_2^9-1$ over $\Qbar$, ultraproduct 1D function-field curve extraction, fixed-\texttt{NumberField} tropical height/radical transfer at $n=2$ ($P=1$), and the progression sieve $f_M(X)=(1+MX)^9$---is verified by the Lean kernel using only the standard axioms \texttt{[propext, Classical.\allowbreak choice, Quot.\allowbreak sound]} (zero \texttt{sorry}, zero \texttt{native\_decide}).
+\item \textbf{End-to-end Lean~4.34.1 bridge to \texttt{openai/math}:} Because none of the declarations in Definition~\ref{def:shabc} underwent Mathlib signature changes between Lean~4.33.1 and Lean~4.34.1, importing \texttt{OAI.\allowbreak NumberTheory.\allowbreak Vojta.\allowbreak Unbounded.\allowbreak SharpHigherAbc} (pinned commit \texttt{0a7d702ba75d}) instantiates \texttt{SharpHigherAbcProp} directly by \texttt{sharp\_higher\_abc}.
+\item \textbf{Degree-nine rational injection core and four-vertex Diophantine tuples:} In companion Lean~4.33.1 modules (\texttt{Rational\allowbreak Injections\allowbreak And\allowbreak Tuples.lean}, $88$ kernel-verified declarations, $0$~\texttt{sorry}), we also machine-checked the $X^9+tY^9$ ninth-power rescaling equivalence, collective primitivity of $(bA^9,-bB'^9,-aC^9,aD^9)$, the $UV^9\le|ab|$ radical bound, the uniform off-locus bound $RS\le C_1 t_0^{5/18}$ from \texttt{SharpHigherAbcProp} ($n=2,3$), the equal-order $3\times 3$ Wronskian column-cancellation bound ($\delta_Q\le 2$) and $\chi\ge 10/3$ deductions, and the complete unconditional proof of Theorem~\ref{thm:tuples}(a) under both nonnegative and strictly-positive $B_6$ premises.
+\end{enumerate}
+
+\section*{Acknowledgments}
+This research was developed in an AI-assisted human--machine collaboration combining Google Gemini and OpenAI Codex alongside Lean~4 formal verification. We explicitly credit OpenAI's December 2026 release \cite{OAISharpHigherAbc,OAIVojta} for the external arithmetic inputs $\mathsf{SHABC}$ and $\mathsf{Vojta}_{\mathrm{bd}}$, and Andrew Sutherland \cite{SutherlandABC,SutherlandVojta} for his public independent verification reports.
+
+\begin{thebibliography}{99}
+
+\bibitem{Bloom324}
+T.~F. Bloom, \emph{Erd\H{o}s Problem \#324}, Erd\H{o}s Problems database, \url{https://www.erdosproblems.com/324}, accessed December 14, 2026.
+
+\bibitem{CampanaPaun19}
+F.~Campana and M.~P\u{a}un, \emph{Foliations with positive slopes and birational stability of orbifold cotangent bundles}, Publ.\ Math.\ Inst.\ Hautes \'Etudes Sci.\ \textbf{129} (2019), 1--49.
+
+\bibitem{DuNo21}
+A.~Dubickas and A.~Novikas, \emph{Integer polynomials with distinct sums of two values}, Math.\ Nachr.\ \textbf{294} (2021), no.~11, 2100--2111.
+
+\bibitem{Elkies91}
+N.~D. Elkies, \emph{$ABC$ implies Mordell}, Internat.\ Math.\ Res.\ Notices \textbf{1991} (1991), no.~7, 99--109.
+
+\bibitem{ErGr80}
+P.~Erd\H{o}s and R.~L. Graham, \emph{Old and New Problems and Results in Combinatorial Number Theory}, Monographies de L'Enseignement Math\'ematique, vol.~28, Universit\'e de Gen\`eve, 1980.
+
+\bibitem{Faltings83}
+G.~Faltings, \emph{Endlichkeitss\"atze f\"ur abelsche Variet\"aten \"uber Zahlk\"orpern}, Invent.\ Math.\ \textbf{73} (1983), no.~3, 349--366.
+
+\bibitem{FormalConjectures324}
+The Formal Conjectures Authors, \emph{\texttt{FormalConjectures/\allowbreak ErdosProblems/\allowbreak 324.lean}}, GitHub repository \texttt{google-deepmind/formal-conjectures}, 2025--2026.
+
+\bibitem{Guy04}
+R.~K. Guy, \emph{Unsolved Problems in Number Theory}, 3rd ed., Problem Books in Mathematics, Springer-Verlag, New York, 2004.
+
+\bibitem{OAISharpHigherAbc}
+OpenAI, \emph{Sharp higher $abc$ and \texttt{OAI.\allowbreak NumberTheory.\allowbreak Vojta.\allowbreak Unbounded.\allowbreak SharpHigherAbc}}, GitHub repository \texttt{openai/math}, commit \texttt{0a7d702ba75db81ba09de\allowbreak 7600adeefcd637588c1}, December 12, 2026, \url{https://github.com/openai/math}.
+
+\bibitem{OAIVojta}
+OpenAI, \emph{Vojta's conjecture and strong Bombieri--Lang}, manuscript in \texttt{openai/math}, December 11, 2026.
+
+\bibitem{Poonen10}
+B.~Poonen, \emph{Multivariable polynomial injections on rational numbers}, Acta Arith.\ \textbf{145} (2010), no.~2, 123--127.
+
+\bibitem{Ruzsa01}
+I.~Z. Ruzsa, \emph{An almost polynomial Sidon sequence}, Studia Sci.\ Math.\ Hungar.\ \textbf{38} (2001), 367--375.
+
+\bibitem{Schnell17}
+C.~Schnell, \emph{On a theorem of Campana and P\u{a}un}, \'Epijournal de G\'eom\'etrie Alg\'ebrique \textbf{1} (2017), Art.~8, 1--11.
+
+\bibitem{SSvL10}
+M.~Sch\"utt, T.~Shioda, and R.~van~Luijk, \emph{Lines on Fermat surfaces}, J.~Number Theory \textbf{130} (2010), no.~9, 1939--1963.
+
+\bibitem{Shioda82}
+T.~Shioda, \emph{On the Picard number of a Fermat surface}, J.~Fac.\ Sci.\ Univ.\ Tokyo Sect.~IA Math.\ \textbf{28} (1981), no.~3, 725--734.
+
+\bibitem{SutherlandABC}
+A.~V. Sutherland, \emph{Independent verification logs for \texttt{SharpHigherABC}}, MIT, December 2026, \url{https://math.mit.edu/~drew/abc/}.
+
+\bibitem{SutherlandVojta}
+A.~V. Sutherland, \emph{Independent verification logs for Vojta challenges}, MIT, December 2026, \url{https://math.mit.edu/~drew/vojta/}.
+
+\bibitem{TsangYip26}
+K.-M. Tsang and C.~H. Yip, \emph{Generalized Diophantine tuples for higher powers}, preprint, \texttt{arXiv:2607.01165}, 2026.
+
+\bibitem{vFranken07}
+M.~van~Frankenhuijsen, \emph{The $ABC$ conjecture implies Roth's theorem and Mordell's conjecture}, Mat.\ Contemp.\ \textbf{16} (1999), 45--72 (see also Arizona Winter School lecture notes, 1998).
+
+\bibitem{YachiLean}
+Y.~Chi, \emph{Generalized Diophantine tuples in Lean~4}, GitHub repository \texttt{yachi/lean-playground}, 2026.
+
+\end{thebibliography}
+
+\end{document}
