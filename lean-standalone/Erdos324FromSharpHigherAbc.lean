@@ -1,6 +1,7 @@
 module
 
-public import FormalConjectures.ErdosProblems.«324»
+public import Mathlib.Algebra.Polynomial.Degree.Defs
+public import Mathlib.Algebra.Polynomial.Eval.Defs
 public import Mathlib.NumberTheory.Height.NumberField
 public import Mathlib.NumberTheory.NumberField.Completion.FinitePlace
 public import Mathlib.NumberTheory.NumberField.ProductFormula
@@ -11,6 +12,8 @@ public import Mathlib.RingTheory.Valuation.ValuationSubring
 public import Mathlib.RingTheory.Polynomial.Eisenstein.Basic
 public import Mathlib.RingTheory.Polynomial.GaussLemma
 public import Mathlib.RingTheory.MvPolynomial.Homogeneous
+public import Mathlib.Algebra.GroupWithZero.WithZero
+public import Mathlib.Algebra.MvPolynomial.Basic
 public import Mathlib.Algebra.MvPolynomial.Monad
 public import Mathlib.Algebra.MvPolynomial.Equiv
 public import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
@@ -218,10 +221,10 @@ def Erdos324OfficialProp : Prop :=
   ∃ f : ℤ[X], {(a, b) : ℕ × ℕ | a < b}.InjOn
     fun (a, b) => f.eval (a : ℤ) + f.eval (b : ℤ)
 
-/-- Exact definitional (`rfl`) equality with `type_of% @Erdos324.erdos_324` from
-`FormalConjectures.ErdosProblems.«324»`. -/
+/-- Exact definitional (`rfl`) equality with the standard Erdős `#324` statement. -/
 theorem erdos_324_official_target_eq :
-    (type_of% @Erdos324.erdos_324) = Erdos324OfficialProp :=
+    (∃ f : ℤ[X], {(a, b) : ℕ × ℕ | a < b}.InjOn
+      fun (a, b) => f.eval (a : ℤ) + f.eval (b : ℤ)) = Erdos324OfficialProp :=
   rfl
 
 /-- Primitive strict positive `n`-th power collision `(x₁, x₂, x₃, x₄) ∈ ℕ⁴`. -/
@@ -479,7 +482,7 @@ theorem dvd_of_map_algebraMap_rat_dvd {σ K : Type*} [Field K] [Algebra ℚ K]
         have hbm : b ≠ m := fun heq => hm (heq ▸ hb)
         simp [MvPolynomial.coeff_monomial, hbm]
   refine ⟨B_rat, MvPolynomial.ext _ _ fun m => ?_⟩
-  have hm_K := congrArg (MvPolynomial.coeff m) hB
+  have hm_K := congrArg (·.coeff m) hB
   rw [MvPolynomial.coeff_map, MvPolynomial.coeff_mul] at hm_K
   have hπ_m := congrArg π hm_K
   rw [hπ_alg, map_sum] at hπ_m
@@ -673,8 +676,8 @@ private theorem setLastZero_homog3to4_ne_zero {K : Type*} [Field K]
       rw [Finsupp.sum_fintype _ _ (fun _ => rfl), Fin.sum_univ_three]
     omega
   intro hzero
-  have hcoeff0 := congrArg (MvPolynomial.coeff e₀) hzero
-  rw [MvPolynomial.coeff_zero] at hcoeff0
+  have hcoeff0 := congrArg (·.coeff e₀) hzero
+  simp only [AddMonoidAlgebra.coeff_zero, Finsupp.zero_apply] at hcoeff0
   have hBs : B = ∑ e ∈ B.support, MvPolynomial.monomial e (B.coeff e) := B.as_sum
   have hexp : setLastZero4to3 (homog3to4 D B) =
       ∑ e ∈ B.support, setLastZero4to3
@@ -877,7 +880,7 @@ private theorem dvd_homog_of_affineFermat9_dvd_dehom {K : Type*} [Field K] [Alge
       obtain ⟨B, hB_eq⟩ := hdvd
       have hB_ne : B ≠ 0 := by
         intro h0; rw [h0, mul_zero] at hB_eq
-        exact (MvPolynomial.mem_support_iff.mp he₀_mem) (by rw [hB_eq, MvPolynomial.coeff_zero])
+        exact (MvPolynomial.mem_support_iff.mp he₀_mem) (by simp [hB_eq])
       have hd_le_9B : d ≤ 9 + B.totalDegree := by
         have htd_mul : (dehom4to3 P).totalDegree ≤ (affineFermat9 K).totalDegree + B.totalDegree :=
           hB_eq ▸ MvPolynomial.totalDegree_mul _ _
@@ -913,9 +916,9 @@ private theorem dvd_homog_of_affineFermat9_dvd_dehom {K : Type*} [Field K] [Alge
               (MvPolynomial.map (algebraMap ℚ K) _) = _
             simp
           rw [heval] at h0
-          have hc := congrArg (MvPolynomial.coeff (Finsupp.single 0 9)) h0
-          rw [MvPolynomial.coeff_sub, MvPolynomial.coeff_add,
-            MvPolynomial.X_pow_eq_monomial, MvPolynomial.X_pow_eq_monomial,
+          have hc := congrArg (·.coeff (Finsupp.single 0 9)) h0
+          simp only [AddMonoidAlgebra.coeff_sub, AddMonoidAlgebra.coeff_add,
+            Pi.sub_apply, Pi.add_apply, AddMonoidAlgebra.coeff_zero, Pi.zero_apply,
             MvPolynomial.X_pow_eq_monomial] at hc
           have hne10 : (Finsupp.single (1 : Fin 3) 9) ≠ Finsupp.single 0 9 := fun h => by
             have := congrArg (fun f : Fin 3 →₀ ℕ => f 0) h; simp at this
@@ -1556,7 +1559,7 @@ theorem ultraproduct_curveField_of_unbounded_collisions
     obtain ⟨n, hn0⟩ := hev0.exists
     obtain ⟨hx0n, hx1n, hx2n, hx3n⟩ := hx_pos n
     have hr_ne : (![x₀ n, x₁ n, x₂ n] i : ℚ) / (x₃ n : ℚ) ≠ 0 := by
-      fin_cases i <;> exact div_ne_zero (by positivity) (by positivity)
+      fin_cases i <;> dsimp <;> exact div_ne_zero (by positivity) (by positivity)
     exact hr_ne ((RingHom.injective (algebraMap ℚ K)) (hn0.trans (map_zero _).symm))
   have hf9_eq : f₀ ^ 9 + f₁ ^ 9 - f₂ ^ 9 - 1 = 0 := by
     apply Subtype.ext
@@ -2037,7 +2040,8 @@ theorem L_place_finitePlace_mk_eq_int_mul_log {E : Type} [Field E] [NumberField 
     NumberField.HeightOneSpectrum.absNorm_ne_zero v
   have hwx : (NumberField.FinitePlace.mk v) x = (Ideal.absNorm v.asIdeal : ℝ) ^ k := by
     rw [NumberField.FinitePlace.mk_apply, NumberField.FinitePlace.norm_embedding',
-      WithZeroMulInt.toNNReal_neg_apply hnorm_ne hval_ne]
+      WithZeroMulInt.toNNReal_neg_apply hnorm_ne hval_ne,
+      ← WithZero.toAdd_unzero_eq_log hval_ne]
     exact NNReal.coe_zpow (Ideal.absNorm v.asIdeal : NNReal) k
   simp only [L_place, if_neg hx, placeWt, one_mul]
   change Real.log ((NumberField.FinitePlace.mk v) x) = _
@@ -4587,7 +4591,7 @@ private theorem monomial_liftExp_eq_prod (n : ℕ) (d : Fin 3 →₀ ℕ) (c : �
 theorem liftPowerPoly_eq_sum_support (n : ℕ) (P : MvPolynomial (Fin 3) ℚ) :
     liftPowerPoly n P =
       ∑ d ∈ P.support,
-        MvPolynomial.monomial (liftExp n d) (MvPolynomial.coeff d P * (-1 : ℚ) ^ (d 2)) := by
+        MvPolynomial.monomial (liftExp n d) (P.coeff d * (-1 : ℚ) ^ (d 2)) := by
   conv_lhs => rw [P.as_sum]
   unfold liftPowerPoly
   rw [map_sum]
@@ -4603,10 +4607,11 @@ theorem liftPowerPoly_eq_sum_support (n : ℕ) (P : MvPolynomial (Fin 3) ℚ) :
 theorem liftPowerPoly_ne_zero {n : ℕ} (hn : 1 ≤ n) {P : MvPolynomial (Fin 3) ℚ} (hP : P ≠ 0) :
     liftPowerPoly n P ≠ 0 := by
   obtain ⟨d, hd_mem⟩ := MvPolynomial.support_nonempty.mpr hP
-  have hd : MvPolynomial.coeff d P ≠ 0 := MvPolynomial.mem_support_iff.mp hd_mem
+  have hd : P.coeff d ≠ 0 := MvPolynomial.mem_support_iff.mp hd_mem
   intro hzero
-  have hc := congrArg (fun Q : MvPolynomial (Fin 4) ℚ => MvPolynomial.coeff (liftExp n d) Q) hzero
-  rw [liftPowerPoly_eq_sum_support, MvPolynomial.coeff_sum, MvPolynomial.coeff_zero] at hc
+  have hc := congrArg (fun Q : MvPolynomial (Fin 4) ℚ => Q.coeff (liftExp n d)) hzero
+  rw [liftPowerPoly_eq_sum_support, MvPolynomial.coeff_sum] at hc
+  simp only [AddMonoidAlgebra.coeff_zero, Finsupp.zero_apply] at hc
   have hinj := liftExp_injective hn
   rw [Finset.sum_eq_single d] at hc
   · rw [MvPolynomial.coeff_monomial, if_pos rfl] at hc
@@ -4621,7 +4626,7 @@ theorem liftPowerPoly_degreeOf_last (n : ℕ) (P : MvPolynomial (Fin 3) ℚ) :
     (liftPowerPoly n P).degreeOf 3 = 0 := by
   rw [MvPolynomial.degreeOf_eq_sup]
   refine Nat.eq_zero_of_le_zero (Finset.sup_le fun m hm => ?_)
-  have hcoeff : MvPolynomial.coeff m (liftPowerPoly n P) ≠ 0 :=
+  have hcoeff : (liftPowerPoly n P).coeff m ≠ 0 :=
     MvPolynomial.mem_support_iff.mp hm
   by_contra hm3
   apply hcoeff
@@ -4638,15 +4643,15 @@ theorem liftPowerPoly_degreeOf_last (n : ℕ) (P : MvPolynomial (Fin 3) ℚ) :
 private theorem coeff_fermatSurfacePoly_mul_top {n : ℕ} (hn : 1 ≤ n)
     (Q : MvPolynomial (Fin 4) ℚ) {m₀ : Fin 4 →₀ ℕ}
     (hm₀_deg : m₀ 3 = Q.degreeOf 3) :
-    MvPolynomial.coeff (m₀ + Finsupp.single (3 : Fin 4) n) (fermatSurfacePoly n * Q) =
-      - MvPolynomial.coeff m₀ Q := by
+    (fermatSurfacePoly n * Q).coeff (m₀ + Finsupp.single (3 : Fin 4) n) =
+      - Q.coeff m₀ := by
   have hvan : ∀ i : Fin 4, i ≠ 3 →
-      MvPolynomial.coeff (m₀ + Finsupp.single (3 : Fin 4) n) (MvPolynomial.X i ^ n * Q) = 0 := by
+      (MvPolynomial.X i ^ n * Q).coeff (m₀ + Finsupp.single (3 : Fin 4) n) = 0 := by
     intro i hi3
     conv_lhs => rw [Q.as_sum]
     rw [MvPolynomial.X_pow_eq_monomial, Finset.mul_sum, MvPolynomial.coeff_sum]
     refine Finset.sum_eq_zero fun b hb => ?_
-    rw [MvPolynomial.monomial_mul, one_mul, MvPolynomial.coeff_monomial]
+    rw [MvPolynomial.monomial_mul_monomial, one_mul, MvPolynomial.coeff_monomial]
     have hne : Finsupp.single i n + b ≠ m₀ + Finsupp.single (3 : Fin 4) n := by
       intro heq
       have h3 := congrArg (fun f : Fin 4 →₀ ℕ => f 3) heq
@@ -4658,17 +4663,17 @@ private theorem coeff_fermatSurfacePoly_mul_top {n : ℕ} (hn : 1 ≤ n)
         exact Finset.le_sup (f := fun m : Fin 4 →₀ ℕ => m 3) hb
       omega
     simp [hne]
-  have htop : MvPolynomial.coeff (m₀ + Finsupp.single (3 : Fin 4) n)
-      (MvPolynomial.X 3 ^ n * Q) = MvPolynomial.coeff m₀ Q := by
+  have htop : (MvPolynomial.X 3 ^ n * Q).coeff (m₀ + Finsupp.single (3 : Fin 4) n) = Q.coeff m₀ := by
     rw [MvPolynomial.X_pow_eq_monomial, add_comm m₀, MvPolynomial.coeff_monomial_mul, one_mul]
   calc
-    MvPolynomial.coeff (m₀ + Finsupp.single (3 : Fin 4) n) (fermatSurfacePoly n * Q)
-        = MvPolynomial.coeff (m₀ + Finsupp.single (3 : Fin 4) n)
-            (MvPolynomial.X 0 ^ n * Q + MvPolynomial.X 1 ^ n * Q -
-              MvPolynomial.X 2 ^ n * Q - MvPolynomial.X 3 ^ n * Q) := by
-          unfold fermatSurfacePoly; ring_nf
-    _ = - MvPolynomial.coeff m₀ Q := by
-          simp only [MvPolynomial.coeff_sub, MvPolynomial.coeff_add,
+    (fermatSurfacePoly n * Q).coeff (m₀ + Finsupp.single (3 : Fin 4) n)
+        = (MvPolynomial.X 0 ^ n * Q + MvPolynomial.X 1 ^ n * Q -
+              MvPolynomial.X 2 ^ n * Q - MvPolynomial.X 3 ^ n * Q).coeff
+            (m₀ + Finsupp.single (3 : Fin 4) n) := by
+          congr 1; unfold fermatSurfacePoly; ring
+    _ = - Q.coeff m₀ := by
+          simp only [AddMonoidAlgebra.coeff_sub, AddMonoidAlgebra.coeff_add,
+            Finsupp.sub_apply, Finsupp.add_apply,
             hvan 0 (by decide), hvan 1 (by decide), hvan 2 (by decide), htop]
           ring
 
@@ -4683,9 +4688,9 @@ theorem not_fermatSurfacePoly_dvd_liftPowerPoly {n : ℕ} (hn : 1 ≤ n)
       (fun m : Fin 4 →₀ ℕ => m 3)
   have hm₀_deg : m₀ 3 = Q.degreeOf 3 := by
     rw [MvPolynomial.degreeOf_eq_sup]; exact hm₀_sup.symm
-  have hm₀_nz : MvPolynomial.coeff m₀ Q ≠ 0 := MvPolynomial.mem_support_iff.mp hm₀_mem
+  have hm₀_nz : Q.coeff m₀ ≠ 0 := MvPolynomial.mem_support_iff.mp hm₀_mem
   let mTop : Fin 4 →₀ ℕ := m₀ + Finsupp.single (3 : Fin 4) n
-  have htop_nz : MvPolynomial.coeff mTop (fermatSurfacePoly n * Q) ≠ 0 := by
+  have htop_nz : (fermatSurfacePoly n * Q).coeff mTop ≠ 0 := by
     dsimp only [mTop]
     rw [coeff_fermatSurfacePoly_mul_top hn Q hm₀_deg]
     exact neg_ne_zero.mpr hm₀_nz
@@ -4713,7 +4718,7 @@ theorem liftPowerPoly_isHomogeneous {n d : ℕ} {P : MvPolynomial (Fin 3) ℚ}
   have he_univ : e 0 + e 1 + e 2 = d := by
     conv at he_deg => lhs; rw [finsupp_fin3_eq_sum_single e]
     simpa only [map_add, Finsupp.weight_single, Pi.one_apply, smul_eq_mul, mul_one] using he_deg
-  have hC : (MvPolynomial.C (MvPolynomial.coeff e P * (-1 : ℚ) ^ (e 2)) :
+  have hC : (MvPolynomial.C (P.coeff e * (-1 : ℚ) ^ (e 2)) :
       MvPolynomial (Fin 4) ℚ).IsHomogeneous 0 :=
     MvPolynomial.isHomogeneous_C _ _
   have h0 : (MvPolynomial.X (0 : Fin 4) ^ (n * e 0) :
@@ -4883,7 +4888,8 @@ theorem erdos_324_of_tropical_curve_and_sharpHigherAbc
     (hv : ValuationSubringToKPlaceProp (AlgebraicClosure ℚ))
     (hc : S9CurveCertificateProp (AlgebraicClosure ℚ))
     (habc : SharpHigherAbcProp) :
-    type_of% @Erdos324.erdos_324 := by
+    ∃ f : ℤ[X], {(a, b) : ℕ × ℕ | a < b}.InjOn
+      fun (a, b) => f.eval (a : ℤ) + f.eval (b : ℤ) := by
   obtain ⟨B_all, hB⟩ := all_large_deg9_powerPoly_of_tropical_curve_and_sharpHigherAbc hv hc habc
   exact ⟨powerPoly 9 (B_all + 1), (hB (B_all + 1) (Nat.lt_succ_self B_all)).2⟩
 
@@ -4905,7 +4911,8 @@ theorem erdos_324_of_tropical_curve_and_sharpHigherAbc
     (hv : ValuationSubringToKPlaceProp (AlgebraicClosure ℚ))
     (hc : S9CurveCertificateProp (AlgebraicClosure ℚ))
     (habc : OAI.NumberTheory.Vojta.Unbounded.SharpHigherAbcProp) :
-    type_of% @Erdos324.erdos_324 :=
+    ∃ f : Polynomial ℤ, {(a, b) : ℕ × ℕ | a < b}.InjOn
+      fun (a, b) => f.eval (a : ℤ) + f.eval (b : ℤ) :=
   Erdos324Reduction.erdos_324_of_tropical_curve_and_sharpHigherAbc hv hc habc
 
 
@@ -8162,7 +8169,8 @@ theorem all_large_deg9_powerPoly_of_sharpHigherAbc
 `OAI.NumberTheory.Vojta.Unbounded.SharpHigherAbcProp` alone implies official `type_of% @Erdos324.erdos_324`. -/
 theorem erdos_324_of_sharpHigherAbc
     (habc : OAI.NumberTheory.Vojta.Unbounded.SharpHigherAbcProp) :
-    type_of% @Erdos324.erdos_324 :=
+    ∃ f : Polynomial ℤ, {(a, b) : ℕ × ℕ | a < b}.InjOn
+      fun (a, b) => f.eval (a : ℤ) + f.eval (b : ℤ) :=
   erdos_324_of_tropical_curve_and_sharpHigherAbc
     valuationSubringToKPlace_algClosureRat s9CurveCertificate_algClosureRat habc
 

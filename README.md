@@ -4,7 +4,7 @@
 
 **Author:** Grzegorz Roguski (`g.d.roguski@gmail.com`)  
 **Paper:** [`paper/erdos_324_and_rational_injections.pdf`](paper/erdos_324_and_rational_injections.pdf) ([LaTeX source](paper/erdos_324_and_rational_injections.tex)) · [Zenodo (`10.5281/zenodo.25206448`)](https://doi.org/10.5281/zenodo.25206448)  
-**Lean 4 Formalizations:** [`lean-standalone/`](lean-standalone/) (self-contained `Mathlib` + `FormalConjectures`) · [`lean-openai/`](lean-openai/) (`openai/math` bridge)
+**Lean 4 Formalizations:** [`lean-standalone/`](lean-standalone/) (self-contained `Mathlib` `v4.35.0` package) · [`lean-openai/`](lean-openai/) (`openai/math` bridge)
 
 ---
 
@@ -51,11 +51,15 @@ erdos-324/
 ├── paper/
 │   ├── erdos_324_and_rational_injections.pdf   # Typeset manuscript (17 pages)
 │   └── erdos_324_and_rational_injections.tex   # Self-contained AMS-LaTeX source
-├── lean-standalone/                            # Self-contained Lean 4.33.1 + Mathlib + FormalConjectures package
-│   ├── lean-toolchain                          # leanprover/lean4:v4.33.1
-│   ├── lakefile.toml                           # Lake configuration
-│   ├── lake-manifest.json                      # Pinned FormalConjectures & Mathlib revisions
-│   ├── Erdos324FromSharpHigherAbc.lean         # 8,384 lines: SharpHigherAbcProp → Erdos324.erdos_324 (0 sorry)
+├── lean-standalone/                            # Self-contained Lean 4.35.0 + pure Mathlib package (Palomar-ready)
+│   ├── lean-toolchain                          # leanprover/lean4:v4.35.0
+│   ├── lakefile.toml                           # Lake configuration (Mathlib v4.35.0 only)
+│   ├── lake-manifest.json                      # Pinned canonical Mathlib revision
+│   ├── Challenge.lean                          # Compact human-auditable theorem statements (Mathlib only)
+│   ├── Solution.lean                           # Comparator-matched proof assembly (0 sorry)
+│   ├── comparator.json                         # Comparator configuration
+│   ├── formalization.yaml                      # Formalization metadata (v0.4)
+│   ├── Erdos324FromSharpHigherAbc.lean         # 8,392 lines: SharpHigherAbcProp → Erdős #324 at degree 9 (0 sorry)
 │   └── RationalInjectionsAndTuples.lean        # 2,520 lines: X^9 + tY^9 core & unconditional B_6 tuples (0 sorry)
 ├── lean-openai/                                # Direct Lean 4.34.1 bridge against openai/math
 │   ├── lean-toolchain                          # leanprover/lean4:v4.34.1
@@ -66,7 +70,7 @@ erdos-324/
 
 ### Why Two Lean Directories?
 
-* **[`lean-standalone/`](lean-standalone/) (Recommended for inspection and fast verification):** Compiles directly on standard `Mathlib` (`v4.33.1`) and Google DeepMind's [`formal-conjectures`](https://github.com/google-deepmind/formal-conjectures) in ~2 minutes without downloading external research repositories. It states the exact 7-declaration higher-$abc$ specification (`OAI.NumberTheory.Vojta.Unbounded.SharpHigherAbcProp`) as an explicit `Prop` hypothesis and proves `erdos_324_of_sharpHigherAbc : SharpHigherAbcProp → type_of% @Erdos324.erdos_324` in a **single self-contained file** with zero unproved geometric, Belyi, or Faltings hypotheses.
+* **[`lean-standalone/`](lean-standalone/) (Recommended for inspection, fast verification, and Palomar):** Compiles directly on canonical `Mathlib` (`v4.35.0`) in ~2 minutes with zero external research repository dependencies. [`Challenge.lean`](lean-standalone/Challenge.lean) states the five main formal results directly in standard `Mathlib` vocabulary (without auxiliary definitions), and [`Solution.lean`](lean-standalone/Solution.lean) discharges them via [`Erdos324FromSharpHigherAbc.lean`](lean-standalone/Erdos324FromSharpHigherAbc.lean) and [`RationalInjectionsAndTuples.lean`](lean-standalone/RationalInjectionsAndTuples.lean) with zero unproved geometric, Belyi, or Faltings hypotheses.
 * **[`lean-openai/`](lean-openai/) (Unconditional end-to-end wrapper):** Imports `OAI.NumberTheory.Vojta.Unbounded.SharpHigherAbc` directly from `openai/math` (`lean4:v4.34.1`, commit `0a7d702ba75db81ba09de7600adeefcd637588c1`) and applies `sharp_higher_abc` to discharge `SharpHigherAbcProp` with zero hypotheses.
 
 ---
@@ -80,7 +84,7 @@ erdos-324/
 * `kPlace_of_valuationSubring` & `s9_curve_tropical_certificate` — Algebraic construction of discrete curve places, $S_9$ Wronskian and pencil ramification bounds, rational Belyi folding ($\deg \psi \ge 3$), and Weak Riemann–Roch single-pole detectors.
 * `homogeneousProperFiniteness9_of_sharpHigherAbc_only` — Tropical height/radical transfer from $F/\overline{\mathbb{Q}}$ to a finitely generated `NumberField` $E_0/\mathbb{Q}$, contradicting the $n = 2$ ($P = 1$) case of `SharpHigherAbcProp`.
 * `all_large_deg9_powerPoly_of_sharpHigherAbc` — Proves that for all $M > B_{\mathrm{all}}$, $f(X) = (1 + MX)^9$ has degree $9$ and injective pairwise sums on $\{(a, b) \in \mathbb{N}^2 \mid a < b\}$.
-* `erdos_324_of_sharpHigherAbc` — Top-level theorem proving `type_of% @Erdos324.erdos_324` from `SharpHigherAbcProp` alone (`#print axioms`: `[propext, Classical.choice, Quot.sound]`).
+* `erdos_324_of_sharpHigherAbc` — Top-level theorem proving Erdős Problem #324 (`∃ f : ℤ[X], {(a, b) : ℕ × ℕ | a < b}.InjOn ...`) from `SharpHigherAbcProp` alone (`#print axioms`: `[propext, Classical.choice, Quot.sound]`).
 
 ### 2. [`lean-standalone/RationalInjectionsAndTuples.lean`](lean-standalone/RationalInjectionsAndTuples.lean)
 * `RationalInjectionsAndTuples.diagPoly9_injective_iff_of_pow9_mul` — Ninth-power twist invariance $J_{t_0 v^9}(x,y) = J_{t_0}(x, vy)$.
@@ -93,7 +97,7 @@ erdos-324/
 
 ## Reproducing the Verification
 
-### Standalone Lean 4.33.1 Package (`lean-standalone/`)
+### Standalone Lean 4.35.0 Package (`lean-standalone/`)
 Requires [`elan`](https://github.com/leanprover/elan):
 ```bash
 cd lean-standalone
@@ -136,4 +140,4 @@ tectonic -X compile paper/erdos_324_and_rational_injections.tex
 
 ## License & Attribution
 
-Licensed under the [Apache License 2.0](LICENSE). Portions of the 1D function-field divisor/Weak Riemann–Roch API, rational Belyi folding, and derivation lifting in `Erdos324FromSharpHigherAbc.lean` are adapted to Lean `4.33.1` from [`openai/math`](https://github.com/openai/math) (Apache-2.0) and [`mathlib4`](https://github.com/leanprover-community/mathlib4) (Apache-2.0). We gratefully acknowledge OpenAI's December 2026 release (`SharpHigherABC` and `Vojta`) and Andrew Sutherland's independent verification reports.
+Licensed under the [Apache License 2.0](LICENSE). Portions of the 1D function-field divisor/Weak Riemann–Roch API, rational Belyi folding, and derivation lifting in `Erdos324FromSharpHigherAbc.lean` are adapted to Lean `4.35.0` from [`openai/math`](https://github.com/openai/math) (Apache-2.0) and [`mathlib4`](https://github.com/leanprover-community/mathlib4) (Apache-2.0). We gratefully acknowledge OpenAI's December 2026 release (`SharpHigherABC` and `Vojta`) and Andrew Sutherland's independent verification reports.

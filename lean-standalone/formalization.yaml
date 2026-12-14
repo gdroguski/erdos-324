@@ -1,0 +1,113 @@
+version: "v0.4"
+project:
+  name: "Degree-nine polynomial Sidon sets, Wronskian cancellation, and generalized power Diophantine tuples"
+  description: >-
+    A Mathlib-only Lean 4 formalization establishing (1) that the sharp higher
+    abc inequality over number fields (applied at n = 2, 3) implies Erdős
+    Problem 324 at explicit degree 9 via f_M(X) = (1 + M X)^9 for all
+    sufficiently large integer steps M, eliminating 1D curve components on the
+    Fermat nonic surface S_9 without assuming Faltings' theorem; (2) the
+    unconditional sharp upper bound |S| <= 3 (and bipartite |A| = |B| = 2
+    bound under B_3) for generalized k-th power Diophantine tuples under the
+    positive B_6 hypothesis; and (3) the unconditional equal-order 3x3
+    polynomial Wronskian cancellation X^(2m-2) | W(X^m u_1, X^m u_2, f_3)
+    underlying homogeneous degree-nine rational pair injections X^9 + t Y^9.
+  authors: ["Grzegorz Roguski"]
+  license: Apache-2.0
+  responsible_maintainers: ["Grzegorz Roguski"]
+classification:
+  arxiv: [math.NT, math.AG, math.CO]
+  msc2020: ["11B83", "11D41", "11G35", "14G05"]
+sources:
+  - title: "Degree-Nine Polynomial Sidon Sets, Diagonal Rational Pair Injections, and Higher-Order Sum Uniqueness"
+    type: preprint
+    authors: ["Grzegorz Roguski"]
+    id: "10.5281/zenodo.25206448"
+    location: "https://doi.org/10.5281/zenodo.25206448"
+    relationship: formalizes
+    note: "Formalizes the explicit degree-nine reduction of Theorem 1.1 (Section 2), the equal-order Wronskian cancellation of Lemma 3.4 (Section 3), and the unconditional Diophantine tuple bounds of Theorem 1.3 (Section 5)."
+  - title: "Erdős Problem 324"
+    type: problem
+    location: "https://www.erdosproblems.com/324"
+    relationship: background
+    contributors:
+      - {name: "Paul Erdős", role: "problem proposer"}
+      - {name: "Ronald Graham", role: "problem proposer"}
+  - title: "An absolute bound for generalized Diophantine tuples over polynomial rings"
+    type: preprint
+    authors: ["Kin Ming Tsang", "Chi Hoi Yip"]
+    id: "arXiv:2607.01165"
+    location: "https://arxiv.org/abs/2607.01165"
+    relationship: background
+    note: "Sharpens the conditional integer generalized power Diophantine tuple bound in Section 2 from 5 (and yachi's 4) down to the optimal constant 3."
+related_formalizations:
+  - id: "https://github.com/max-otc/crx-erdos-324/tree/88467a4c00809a8313823b6492bedf5481a4d640"
+    relationship: independent
+    note: "Proves existence of a Sidon polynomial f(X) = X^N for sufficiently large 4 | N from the four-term n-conjecture (and in a later commit for a large odd exponent from minimal_four_term_exception), whereas the present formalization establishes the concrete degree-nine family (1 + M X)^9 together with unconditional Diophantine tuple and Wronskian results."
+  - id: "https://github.com/openai/math/tree/0a7d702ba75db81ba09de7600adeefcd637588c1/lean"
+    relationship: adapts
+    note: "States SharpHigherAbc as an explicit Mathlib-only premise in Challenge and adapts 1D function-field valuation/Belyi infrastructure to standard Mathlib."
+  - id: "https://github.com/yachi/lean-playground"
+    relationship: extends
+    note: "Improves the conditional generalized power Diophantine tuple bound under B_6 from 4 to 3 and removes the zero-base B_6 requirement via positive-base padding."
+status:
+  scope: >-
+    Covers the explicit degree-nine conditional reduction of Erdős Problem 324
+    (both existence and the all-large-M family (1 + M X)^9) from the sharp
+    higher abc premise, the unconditional B_6 => |S| <= 3 and B_3 => |A|=|B|=2
+    generalized power Diophantine tuple theorems, and the unconditional
+    equal-order 3x3 polynomial Wronskian divisibility lemma. Does not include
+    the external proof of SharpHigherAbc inside this standalone Mathlib-only
+    package (the companion lean-openai directory bridges it externally), nor
+    the analytic sieve tail of Theorem 1.2 or Section 4's higher-order Vojta
+    corollaries.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+automation:
+  methods:
+    - method: agent
+      models: ["Google Gemini", "OpenAI Codex"]
+      framework: "T3 Code and Codex"
+      tool_setup: "AI-assisted mathematical research, Lean 4 proof engineering, and kernel verification"
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "Local Apple Silicon macOS and cloud model APIs"
+      prompting_notes: "Develop and verify the degree-nine Fermat surface reduction, Wronskian cancellation, and four-vertex Vandermonde Diophantine tuple bounds in Lean 4."
+  spend_usd: "not tracked"
+  notes: "Human-directed research collaboration with substantial AI assistance in proof discovery, formalization, and auditing."
+fidelity:
+  divergences: "The SharpHigherAbc external input of Theorem 1.1 is stated explicitly as a premise in pure Mathlib types so the package depends exclusively on canonical Mathlib."
+review:
+  status: "self-assessed"
+  reviewers: []
+  notes: "All five compared theorem statements were checked line-by-line against the manuscript and standard mathematical definitions; external review is pending."
+alignment:
+  namespace: Sidon324
+  statements:
+    - source: "Theorem 1.1, existence consequence (Erdős Problem #324)"
+      lean: Sidon324.erdos_324_of_sharpHigherAbc
+      module: Solution
+      status: "proved"
+      note: "Instantiates the degree-nine progression family at M = B + 1 from the SharpHigherAbc premise."
+    - source: "Theorem 1.1, explicit degree-nine progression family (1 + M X)^9"
+      lean: Sidon324.degree_nine_of_sharpHigherAbc
+      module: Solution
+      status: "proved"
+      note: "Proves natDegree = 9 and pairwise-sum injectivity on {(a, b) : N x N | a < b} for all M > B."
+    - source: "Theorem 1.3(a), generalized power Diophantine tuple bound |S| <= 3"
+      lean: Sidon324.diophantine_tuple_card_le_three_of_posB6
+      module: Solution
+      status: "proved"
+      note: "Unconditional proof via the four-vertex second-moment alternating Vandermonde identity and positive-base B_6 -> B_3 padding."
+    - source: "Theorem 1.3(b), bipartite Diophantine tuple bound |A| = |B| = 2"
+      lean: Sidon324.bipartite_diophantine_card_eq_two_of_posB3
+      module: Solution
+      status: "proved"
+      note: "Unconditional proof via the row-of-ones 3x3 determinant identity under positive B_3."
+    - source: "Lemma 3.4, equal-order 3x3 polynomial Wronskian cancellation"
+      lean: Sidon324.wronskian3_equal_order_cancellation
+      module: Solution
+      status: "proved"
+      note: "Unconditional proof over Q[X] by subtracting (u_2(0)/u_1(0)) times column 1 prior to differentiation."

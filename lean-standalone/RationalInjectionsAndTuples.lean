@@ -59,6 +59,12 @@ set_option Elab.async false
 noncomputable section
 
 -- ============================================================================
+-- Main Formalization Namespace
+-- ============================================================================
+
+namespace RationalInjectionsAndTuples
+
+-- ============================================================================
 -- Exact OpenAI / Sutherland Specification (`OAI.NumberTheory.Vojta.Unbounded`)
 -- ============================================================================
 
@@ -120,12 +126,6 @@ def SharpHigherAbcProp : Prop :=
 
 end Unbounded
 end OAI.NumberTheory.Vojta
-
--- ============================================================================
--- Main Formalization Namespace
--- ============================================================================
-
-namespace RationalInjectionsAndTuples
 
 open NumberField IsDedekindDomain MvPolynomial
 open OAI.NumberTheory.Vojta OAI.NumberTheory.Vojta.Unbounded
@@ -2427,13 +2427,13 @@ end
 -- Exhaustive Axiom Audit (`#print axioms` on Every Public Declaration)
 -- ============================================================================
 
-#print axioms OAI.NumberTheory.Vojta.normalizedLogDiscriminant
-#print axioms OAI.NumberTheory.Vojta.Unbounded.cost
-#print axioms OAI.NumberTheory.Vojta.Unbounded.charge
-#print axioms OAI.NumberTheory.Vojta.Unbounded.tupleHeight
-#print axioms OAI.NumberTheory.Vojta.Unbounded.radical
-#print axioms OAI.NumberTheory.Vojta.Unbounded.ratioField
-#print axioms OAI.NumberTheory.Vojta.Unbounded.SharpHigherAbcProp
+#print axioms RationalInjectionsAndTuples.OAI.NumberTheory.Vojta.normalizedLogDiscriminant
+#print axioms RationalInjectionsAndTuples.OAI.NumberTheory.Vojta.Unbounded.cost
+#print axioms RationalInjectionsAndTuples.OAI.NumberTheory.Vojta.Unbounded.charge
+#print axioms RationalInjectionsAndTuples.OAI.NumberTheory.Vojta.Unbounded.tupleHeight
+#print axioms RationalInjectionsAndTuples.OAI.NumberTheory.Vojta.Unbounded.radical
+#print axioms RationalInjectionsAndTuples.OAI.NumberTheory.Vojta.Unbounded.ratioField
+#print axioms RationalInjectionsAndTuples.OAI.NumberTheory.Vojta.Unbounded.SharpHigherAbcProp
 
 #print axioms RationalInjectionsAndTuples.diagPoly9
 #print axioms RationalInjectionsAndTuples.diagPoly9_rescale_eq
