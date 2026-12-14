@@ -1,0 +1,42 @@
+cff-version: 1.2.0
+title: "Degree-Nine Polynomial Sidon Sets, Diagonal Rational Pair Injections, and Higher-Order Sum Uniqueness"
+message: "If you use this work or its Lean 4 formalizations, please cite it using the metadata below."
+type: software
+authors:
+  - family-names: Roguski
+    given-names: Grzegorz
+    email: g.d.roguski@gmail.com
+repository-code: "https://github.com/gdroguski/erdos-324"
+url: "https://doi.org/10.5281/zenodo.25206447"
+license: Apache-2.0
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25206447"
+    description: "Zenodo Concept DOI (resolves to the latest version)"
+  - type: doi
+    value: "10.5281/zenodo.25206448"
+    description: "Zenodo Version DOI (v1.0.0)"
+keywords:
+  - "Erdős Problem #324"
+  - "Sidon sets"
+  - "Number theory"
+  - "Arithmetic geometry"
+  - "Diophantine tuples"
+  - "Lean 4"
+  - "Formal verification"
+abstract: >-
+  Erdős and Graham (1980, Problem #324) asked whether there exists a polynomial
+  f(X) ∈ ℤ[X] whose pairwise sums f(a) + f(b) (0 ≤ a < b) are all distinct.
+  Building on the December 2026 four-entry rational higher-abc theorem
+  (SharpHigherABC), we prove that for every integer n ≥ 9 there exists M₀(n)
+  such that every progression step M ≥ M₀(n) makes f(X) = (1 + MX)^n a B₂
+  polynomial on ℤ≥₀ (distinct sums for all 0 ≤ a ≤ b), with the one-dimensional
+  exceptional locus controlled via rational Belyi folding to the three-entry
+  (P = 1) case without invoking Faltings' theorem as a separate input. We
+  further prove that the diagonal degree-nine form J_t(X, Y) = X⁹ + tY⁹ defines
+  an injection ℚ² ↪ ℚ for all but O_η(B^{3/5 + η}) positive integers 1 ≤ t ≤ B
+  and all but O_η(B^{6/5 + η}) reduced positive rationals of height ≤ B, establish
+  unconditionally the sharp bound |S| ≤ 3 from B₆ for generalized power
+  Diophantine tuples, construct higher-order B_h polynomials at degree (2h − 1)²
+  under Vojta and Campana–Păun, obstruct ℚ-defined nonplanar elliptic quartics
+  on the Fermat octic surface S₈, and provide Lean 4 formalizations.

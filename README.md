@@ -1,7 +1,9 @@
 # Degree-Nine Polynomial Sidon Sets, Diagonal Rational Pair Injections, and Higher-Order Sum Uniqueness
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25206447.svg)](https://doi.org/10.5281/zenodo.25206447)
+
 **Author:** Grzegorz Roguski (`g.d.roguski@gmail.com`)  
-**Paper:** [`paper/erdos_324_and_rational_injections.pdf`](paper/erdos_324_and_rational_injections.pdf) ([LaTeX source](paper/erdos_324_and_rational_injections.tex))  
+**Paper:** [`paper/erdos_324_and_rational_injections.pdf`](paper/erdos_324_and_rational_injections.pdf) ([LaTeX source](paper/erdos_324_and_rational_injections.tex)) · [Zenodo (`10.5281/zenodo.25206448`)](https://doi.org/10.5281/zenodo.25206448)  
 **Lean 4 Formalizations:** [`lean-standalone/`](lean-standalone/) (self-contained `Mathlib` + `FormalConjectures`) · [`lean-openai/`](lean-openai/) (`openai/math` bridge)
 
 ---
@@ -113,6 +115,21 @@ lake build
 With [`tectonic`](https://tectonic-typesetting.github.io/) or standard TeX Live (`pdflatex`):
 ```bash
 tectonic -X compile paper/erdos_324_and_rational_injections.tex
+```
+
+---
+
+## Citation
+
+```bibtex
+@misc{roguski2026erdos324,
+  author       = {Roguski, Grzegorz},
+  title        = {Degree-Nine Polynomial {S}idon Sets, Diagonal Rational Pair Injections, and Higher-Order Sum Uniqueness},
+  year         = {2026},
+  publisher    = {Zenodo},
+  doi          = {10.5281/zenodo.25206448},
+  url          = {https://doi.org/10.5281/zenodo.25206448}
+}
 ```
 
 ---
