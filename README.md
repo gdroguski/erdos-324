@@ -1,8 +1,8 @@
 # Degree-Nine Polynomial Sidon Sets, Diagonal Rational Pair Injections, and Higher-Order Sum Uniqueness
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25206447.svg)](https://doi.org/10.5281/zenodo.25206447)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25206447.svg)](https://doi.org/10.5281/zenodo.25206447) [![ORCID](https://img.shields.io/badge/ORCID-0009--0005--8544--3373-A6CE39?logo=orcid&logoColor=white)](https://orcid.org/0009-0005-8544-3373)
 
-**Author:** Grzegorz Roguski (`g.d.roguski@gmail.com`)  
+**Author:** Grzegorz Roguski ([ORCID `0009-0005-8544-3373`](https://orcid.org/0009-0005-8544-3373) · `g.d.roguski@gmail.com`)  
 **Paper:** [`paper/erdos_324_and_rational_injections.pdf`](paper/erdos_324_and_rational_injections.pdf) ([LaTeX source](paper/erdos_324_and_rational_injections.tex)) · [Zenodo (`10.5281/zenodo.25206448`)](https://doi.org/10.5281/zenodo.25206448)  
 **Lean 4 Formalizations:** [`lean-standalone/`](lean-standalone/) (self-contained `Mathlib` `v4.35.0` package) · [`lean-openai/`](lean-openai/) (`openai/math` bridge)
 

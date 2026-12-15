@@ -6,6 +6,7 @@ authors:
   - family-names: Roguski
     given-names: Grzegorz
     email: g.d.roguski@gmail.com
+    orcid: "https://orcid.org/0009-0005-8544-3373"
 repository-code: "https://github.com/gdroguski/erdos-324"
 url: "https://doi.org/10.5281/zenodo.25206447"
 license: Apache-2.0
