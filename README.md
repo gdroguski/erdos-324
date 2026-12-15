@@ -70,7 +70,7 @@ erdos-324/
 
 ### Why Two Lean Directories?
 
-* **[`lean-standalone/`](lean-standalone/) (Recommended for inspection, fast verification, and Palomar):** Compiles directly on canonical `Mathlib` (`v4.35.0`) in ~2 minutes with zero external research repository dependencies. [`Challenge.lean`](lean-standalone/Challenge.lean) states the five main formal results directly in standard `Mathlib` vocabulary (without auxiliary definitions), and [`Solution.lean`](lean-standalone/Solution.lean) discharges them via [`Erdos324FromSharpHigherAbc.lean`](lean-standalone/Erdos324FromSharpHigherAbc.lean) and [`RationalInjectionsAndTuples.lean`](lean-standalone/RationalInjectionsAndTuples.lean) with zero unproved geometric, Belyi, or Faltings hypotheses.
+* **[`lean-standalone/`](lean-standalone/) (Recommended for inspection, fast verification, and Palomar):** Compiles directly on canonical `Mathlib` (`v4.35.0`) in ~2 minutes with zero external research repository dependencies. [`Challenge.lean`](lean-standalone/Challenge.lean) states the four main formal theorems directly in standard `Mathlib` vocabulary (without auxiliary definitions), and [`Solution.lean`](lean-standalone/Solution.lean) discharges them via [`Erdos324FromSharpHigherAbc.lean`](lean-standalone/Erdos324FromSharpHigherAbc.lean) and [`RationalInjectionsAndTuples.lean`](lean-standalone/RationalInjectionsAndTuples.lean) with zero unproved geometric, Belyi, or Faltings hypotheses.
 * **[`lean-openai/`](lean-openai/) (Unconditional end-to-end wrapper):** Imports `OAI.NumberTheory.Vojta.Unbounded.SharpHigherAbc` directly from `openai/math` (`lean4:v4.34.1`, commit `0a7d702ba75db81ba09de7600adeefcd637588c1`) and applies `sharp_higher_abc` to discharge `SharpHigherAbcProp` with zero hypotheses.
 
 ---

@@ -114,29 +114,4 @@ theorem Sidon324.bipartite_diophantine_card_eq_two_of_posB3
   RationalInjectionsAndTuples.bipartite_diophantine_card_eq_two_of_posB3
     hB3 hn A B hA_pos hB_pos hA2 hB2 hcross
 
-theorem Sidon324.wronskian3_equal_order_cancellation
-    {m : ℕ} (hm : 1 ≤ m) (u₁ u₂ f₃ : ℚ[X]) (hu₁ : u₁.eval 0 ≠ 0) :
-    let f₁ : ℚ[X] := Polynomial.X ^ m * u₁
-    let f₂ : ℚ[X] := Polynomial.X ^ m * u₂
-    (Polynomial.X : ℚ[X]) ^ (2 * m - 2) ∣
-      (f₁ * (Polynomial.derivative f₂ * Polynomial.derivative (Polynomial.derivative f₃) -
-          Polynomial.derivative f₃ * Polynomial.derivative (Polynomial.derivative f₂)) -
-        f₂ * (Polynomial.derivative f₁ * Polynomial.derivative (Polynomial.derivative f₃) -
-          Polynomial.derivative f₃ * Polynomial.derivative (Polynomial.derivative f₁)) +
-        f₃ * (Polynomial.derivative f₁ * Polynomial.derivative (Polynomial.derivative f₂) -
-          Polynomial.derivative f₂ * Polynomial.derivative (Polynomial.derivative f₁))) := by
-  dsimp only
-  change (Polynomial.X : ℚ[X]) ^ (2 * m - 2) ∣
-    RationalInjectionsAndTuples.polyWronskian3 (Polynomial.X ^ m * u₁) (Polynomial.X ^ m * u₂) f₃
-  by_cases hu₂ : u₂.eval 0 = 0
-  · have hX_dvd : Polynomial.X ∣ u₂ := by
-      have hd := Polynomial.dvd_iff_isRoot.mpr hu₂
-      simpa using hd
-    obtain ⟨h, hh⟩ := hX_dvd
-    have hg₂ : Polynomial.X ^ (m + 1) ∣ Polynomial.X ^ m * u₂ := ⟨h, by rw [hh]; ring⟩
-    exact RationalInjectionsAndTuples.X_pow_two_mul_sub_two_dvd_polyWronskian3_of_shifted
-      hm ⟨u₁, rfl⟩ hg₂
-  · exact (RationalInjectionsAndTuples.polyWronskian3_equal_order_cancellation_rat
-      hm hu₁ hu₂ (f₃ := f₃)).2
-
 end

@@ -5,8 +5,7 @@
     "Sidon324.erdos_324_of_sharpHigherAbc",
     "Sidon324.degree_nine_of_sharpHigherAbc",
     "Sidon324.diophantine_tuple_card_le_three_of_posB6",
-    "Sidon324.bipartite_diophantine_card_eq_two_of_posB3",
-    "Sidon324.wronskian3_equal_order_cancellation"
+    "Sidon324.bipartite_diophantine_card_eq_two_of_posB3"
   ],
   "definition_names": [],
   "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
