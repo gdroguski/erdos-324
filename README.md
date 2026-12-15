@@ -1,10 +1,10 @@
 # Degree-Nine Polynomial Sidon Sets, Diagonal Rational Pair Injections, and Higher-Order Sum Uniqueness
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25206447.svg)](https://doi.org/10.5281/zenodo.25206447) [![ORCID](https://img.shields.io/badge/ORCID-0009--0005--8544--3373-A6CE39?logo=orcid&logoColor=white)](https://orcid.org/0009-0005-8544-3373)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25206447.svg)](https://doi.org/10.5281/zenodo.25206447) [![ORCID](https://img.shields.io/badge/ORCID-0009--0005--8544--3373-A6CE39?logo=orcid&logoColor=white)](https://orcid.org/0009-0005-8544-3373) [![Palomar Verification](https://img.shields.io/badge/Palomar_Verification-con--ron_%2B_nanoda_%2B_Comparator_passed-2ea44f)](https://github.com/PalomarRegistry/PalomarSubmission/actions/runs/49502979543)
 
 **Author:** Grzegorz Roguski ([ORCID `0009-0005-8544-3373`](https://orcid.org/0009-0005-8544-3373) · `g.d.roguski@gmail.com`)  
 **Paper:** [`paper/erdos_324_and_rational_injections.pdf`](paper/erdos_324_and_rational_injections.pdf) ([LaTeX source](paper/erdos_324_and_rational_injections.tex)) · [Zenodo (`10.5281/zenodo.25206448`)](https://doi.org/10.5281/zenodo.25206448)  
-**Lean 4 Formalizations:** [`lean-standalone/`](lean-standalone/) (self-contained `Mathlib` `v4.35.0` package) · [`lean-openai/`](lean-openai/) (`openai/math` bridge)
+**Lean 4 Formalizations:** [`lean-standalone/`](lean-standalone/) (self-contained `Mathlib` `v4.35.0` package · [Palomar dual-kernel + `Comparator` run](https://github.com/PalomarRegistry/PalomarSubmission/actions/runs/49502979543) · [repo CI run](https://github.com/gdroguski/erdos-324/actions/runs/49499625945)) · [`lean-openai/`](lean-openai/) (`openai/math` bridge)
 
 ---
 
@@ -24,7 +24,7 @@ Because the December 2026 arithmetic height theorems in [`openai/math`](https://
 
 ## Summary of Main Results
 
-Let $\mathsf{SHABC}$ denote the sharp higher-$abc$ theorem off a single homogeneous hypersurface (`OAI.NumberTheory.Vojta.Unbounded.sharp_higher_abc`, pinned commit `0a7d702ba75d`; audited in [Sutherland's MIT verification logs](https://math.mit.edu/~drew/abc/)). Our first two theorems use $\mathsf{SHABC}$ **only at $n \in \{2, 3\}$** ($3$-term and $4$-term sums).
+Let $\mathsf{SHABC}$ denote the sharp higher-$abc$ theorem off a single homogeneous hypersurface (`OAI.NumberTheory.Vojta.Unbounded.sharp_higher_abc` at `openai/math` commit `0a7d702ba75d`; at that exact commit, `SharpHigherABC` passed [Drew Sutherland's MIT independent verification suite](https://math.mit.edu/~drew/abc/) across all `1,189` modules — sandboxed `lake build`, Lean kernel replay, `lean4lean`, `con-leche`, `con-ron --compare`, `nanoda`, `Comparator v4.34.0`, and `#print axioms` restricted to `[propext, Classical.choice, Quot.sound]`). Our first two theorems use $\mathsf{SHABC}$ **only at $n \in \{2, 3\}$** ($3$-term and $4$-term sums).
 
 | Reference | Result | External Input | Lean 4 Status |
 | :--- | :--- | :--- | :--- |
@@ -104,7 +104,9 @@ cd lean-standalone
 lake exe cache get
 lake build
 ```
-Every file ends with `#print axioms` checks confirming zero `sorry`, zero `native_decide`, and only `[propext, Classical.choice, Quot.sound]`.
+Every file ends with `#print axioms` checks confirming zero `sorry`, zero `native_decide`, and only `[propext, Classical.choice, Quot.sound]`. Public sandboxed verification logs checking [`Challenge.lean`](lean-standalone/Challenge.lean) against [`Solution.lean`](lean-standalone/Solution.lean) with `Comparator` and the independent Lean kernels `con-ron` and `nanoda` (at commit `3ad8ae3`) are available at:
+* **Official Palomar Registry verification run:** [`PalomarRegistry/PalomarSubmission` run `#49502979543`](https://github.com/PalomarRegistry/PalomarSubmission/actions/runs/49502979543) *(queued for Palomar Registry publication)*
+* **Repository preflight workflow run:** [`gdroguski/erdos-324` run `#49499625945`](https://github.com/gdroguski/erdos-324/actions/runs/49499625945)
 
 ### `openai/math` Unconditional Wrapper (`lean-openai/`)
 > **Note:** Building `lean-openai/` fetches and compiles the upstream `openai/math` repository (~200k lines of Lean `4.34.1`), which requires significant RAM and build time unless paired with a prebuilt `.olean` cache for commit `0a7d702ba75db81ba09de7600adeefcd637588c1`.
