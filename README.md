@@ -1,10 +1,10 @@
 # Degree-Nine Polynomial Sidon Sets, Diagonal Rational Pair Injections, and Higher-Order Sum Uniqueness
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25206447.svg)](https://doi.org/10.5281/zenodo.25206447) [![ORCID](https://img.shields.io/badge/ORCID-0009--0005--8544--3373-A6CE39?logo=orcid&logoColor=white)](https://orcid.org/0009-0005-8544-3373) [![Palomar Registry](https://img.shields.io/badge/Palomar_Registry-PALOMAR--2026--12--18--000134-2ea44f)](https://palomar-registry.org/records/PALOMAR-2026-12-18-000134/)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25206447.svg)](https://doi.org/10.5281/zenodo.25206447) [![ORCID](https://img.shields.io/badge/ORCID-0009--0005--8544--3373-A6CE39?logo=orcid&logoColor=white)](https://orcid.org/0009-0005-8544-3373) [![Palomar Registry](https://data.palomar-registry.org/badges/PALOMAR-2026-12-18-000134.svg)](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-18-000134&version=1)
 
 **Author:** Grzegorz Roguski ([ORCID `0009-0005-8544-3373`](https://orcid.org/0009-0005-8544-3373) · `g.d.roguski@gmail.com`)  
 **Paper:** [`paper/erdos_324_and_rational_injections.pdf`](paper/erdos_324_and_rational_injections.pdf) ([LaTeX source](paper/erdos_324_and_rational_injections.tex)) · [Zenodo (`10.5281/zenodo.25206448`)](https://doi.org/10.5281/zenodo.25206448)  
-**Lean 4 Formalizations:** [`lean-standalone/`](lean-standalone/) (self-contained `Mathlib` `v4.35.0` package · [Palomar Registry `PALOMAR-2026-12-18-000134`](https://palomar-registry.org/records/PALOMAR-2026-12-18-000134/) · [dual-kernel + `Comparator` run](https://github.com/PalomarRegistry/PalomarSubmission/actions/runs/49502979543) · [repo CI run](https://github.com/gdroguski/erdos-324/actions/runs/49499625945)) · [`lean-openai/`](lean-openai/) (`openai/math` bridge)
+**Lean 4 Formalizations:** [`lean-standalone/`](lean-standalone/) (self-contained `Mathlib` `v4.35.0` package · [Palomar Registry `PALOMAR-2026-12-18-000134`](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-18-000134&version=1) · [dual-kernel + `Comparator` run](https://github.com/PalomarRegistry/PalomarSubmission/actions/runs/49502979543) · [repo CI run](https://github.com/gdroguski/erdos-324/actions/runs/49499625945)) · [`lean-openai/`](lean-openai/) (`openai/math` bridge)
 
 ---
 
@@ -105,7 +105,7 @@ lake exe cache get
 lake build
 ```
 Every file ends with `#print axioms` checks confirming zero `sorry`, zero `native_decide`, and only `[propext, Classical.choice, Quot.sound]`. Public sandboxed verification logs checking [`Challenge.lean`](lean-standalone/Challenge.lean) against [`Solution.lean`](lean-standalone/Solution.lean) with `Comparator` and the independent Lean kernels `con-ron` and `nanoda` (at commit `3ad8ae3`) are available at:
-* **Official Palomar Registry record:** [`PALOMAR-2026-12-18-000134`](https://palomar-registry.org/records/PALOMAR-2026-12-18-000134/) ([canonical JSON](https://data.palomar-registry.org/entries/PALOMAR-2026-12-18-000134-v1.json) · [`PalomarSubmission` verification run `#49502979543`](https://github.com/PalomarRegistry/PalomarSubmission/actions/runs/49502979543))
+* **Official Palomar Registry record:** [`PALOMAR-2026-12-18-000134`](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-18-000134&version=1) ([canonical JSON](https://data.palomar-registry.org/entries/PALOMAR-2026-12-18-000134-v1.json) · [`PalomarSubmission` verification run `#49502979543`](https://github.com/PalomarRegistry/PalomarSubmission/actions/runs/49502979543))
 * **Repository preflight workflow run:** [`gdroguski/erdos-324` run `#49499625945`](https://github.com/gdroguski/erdos-324/actions/runs/49499625945)
 
 ### `openai/math` Unconditional Wrapper (`lean-openai/`)
