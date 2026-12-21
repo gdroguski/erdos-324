@@ -1,20 +1,30 @@
 # Degree-Nine Polynomial Sidon Sets, Diagonal Rational Pair Injections, and Higher-Order Sum Uniqueness
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25206447.svg)](https://doi.org/10.5281/zenodo.25206447) [![ORCID](https://img.shields.io/badge/ORCID-0009--0005--8544--3373-A6CE39?logo=orcid&logoColor=white)](https://orcid.org/0009-0005-8544-3373) [![Palomar Registry](https://data.palomar-registry.org/badges/PALOMAR-2026-12-18-000134.svg)](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-18-000134&version=1)
+[![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.25206447-007ec6)](https://doi.org/10.5281/zenodo.25206447) [![ORCID](https://img.shields.io/badge/ORCID-0009--0005--8544--3373-A6CE39?logo=orcid&logoColor=white)](https://orcid.org/0009-0005-8544-3373) [![Palomar Registry](https://data.palomar-registry.org/badges/PALOMAR-2026-12-18-000134.svg)](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-18-000134)
 
-Grzegorz Roguski · [ORCID](https://orcid.org/0009-0005-8544-3373) · [Email](mailto:g.d.roguski@gmail.com)
+**Author:** Grzegorz Roguski ([ORCID `0009-0005-8544-3373`](https://orcid.org/0009-0005-8544-3373) · `g.d.roguski@gmail.com`)\
+**Paper:** [`paper/erdos_324_and_rational_injections.pdf`](paper/erdos_324_and_rational_injections.pdf) ([LaTeX source](paper/erdos_324_and_rational_injections.tex)) · [Release v1.0.1](https://github.com/gdroguski/erdos-324/releases/tag/v1.0.1) · [Zenodo PDF edition](https://doi.org/10.5281/zenodo.25484507)\
+**Lean 4 Formalizations:** [`lean-standalone/`](lean-standalone/) (Mathlib v4.35.0) · [`lean-openai/`](lean-openai/) (Lean v4.34.1) · [Palomar Registry](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-18-000134) · [Verification scope](#what-lean-checks)
 
-**[Read the paper](paper/erdos_324_and_rational_injections.pdf)** · [LaTeX](paper/erdos_324_and_rational_injections.tex) · [Release v1.0.1](https://github.com/gdroguski/erdos-324/releases/tag/v1.0.1) · [Zenodo, latest version](https://doi.org/10.5281/zenodo.25206447) · [Verification scope](#what-lean-checks)
+---
 
-## Erdős Problem #324
+## Overview
 
-Can an integer polynomial have all its pair sums distinct? In [Erdős Problem #324](https://www.erdosproblems.com/324), each pair consists of two different nonnegative integers. The order is fixed by taking $a \lt b$.
+The paper gives a degree-nine solution to [Erdős Problem #324](https://www.erdosproblems.com/324) using sharp higher $abc$. The same arithmetic input, combined with a Wronskian estimate, gives a family of polynomials $X^9 + tY^9$ that distinguish **ordered** pairs of rational numbers for a density-one set of positive integers $t$.
 
-The paper gives a family of degree-nine answers. For every sufficiently large integer $M$, take
+The paper also studies higher-order sum uniqueness, bounds on power Diophantine tuples and an obstruction to elliptic quartics defined over $\mathbb{Q}$ on the Fermat octic. Section 7 explains which statements are formalized in Lean and which are proved in the manuscript.
+
+### Erdős Problem #324
+
+Can an integer polynomial have all its pair sums distinct? Here each pair consists of two different nonnegative integers. The order is fixed by taking $a \lt b$.
+
+For every sufficiently large integer $M$, take
 
 $$f_M(X)=(1+MX)^9.$$
 
 Knowing $f_M(a)+f_M(b)$ determines the pair. The argument uses sharp higher $abc$ to bound collisions away from an exceptional locus. A proper homogeneous locus on the Fermat nonic can contain curves. The proof shows that it contains only finitely many primitive strict positive collisions. Rational Belyi folding supplies this finiteness without a separate Faltings hypothesis.
+
+---
 
 ## What Lean checks
 
@@ -90,7 +100,7 @@ lake build
 ```
 `Challenge.lean` has four intentional `sorry` placeholders that state the comparison targets. `Solution.lean` imports only the proof modules. All four solution declarations depend only on `propext`, `Classical.choice` and `Quot.sound`. Run `lake env lean CheckAxioms.lean` to print the four reports.
 
-[Palomar version 1](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-18-000134&version=1) records commit [`3ad8ae3`](https://github.com/gdroguski/erdos-324/tree/3ad8ae3edb525fbc724b957f4c702ce18ec48feb) and its [Comparator, con-ron and nanoda checks](https://github.com/PalomarRegistry/PalomarSubmission/actions/runs/49502979543). The [registry record](https://data.palomar-registry.org/entries/PALOMAR-2026-12-18-000134-v1.json) retains the original editorial warnings. Release v1.0.1 corrects the scope descriptions and references, keeping the four statement types and proofs unchanged. The [repository preflight](https://github.com/gdroguski/erdos-324/actions/workflows/palomar-preflight.yml) can check another revision.
+[Palomar version 1](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-18-000134&version=1) records commit [`3ad8ae3`](https://github.com/gdroguski/erdos-324/tree/3ad8ae3edb525fbc724b957f4c702ce18ec48feb) and its [Comparator, con-ron and nanoda checks](https://github.com/PalomarRegistry/PalomarSubmission/actions/runs/49502979543). The [registry record](https://data.palomar-registry.org/entries/PALOMAR-2026-12-18-000134-v1.json) retains the original editorial warnings. Release v1.0.1 corrects the scope descriptions and references, keeping the four statement types and proofs unchanged. The [v1.0.1 preflight](https://github.com/gdroguski/erdos-324/actions/runs/50776370014) and the separate [upstream bridge build](https://github.com/gdroguski/erdos-324/actions/runs/50776367064) both passed on [the release commit](https://github.com/gdroguski/erdos-324/commit/d9acd903ee60ecd624b0498a1d0225c4c45a3b31).
 
 ### Strict-pair existence using `openai/math` (`lean-openai/`)
 The [manual GitHub workflow](.github/workflows/lean-openai.yml) performs this larger build on a clean runner. The [build script](lean-openai/verify.sh) runs Lake in the pinned upstream checkout so its dependency patches resolve correctly. The first run downloads the upstream project and its dependencies. Start in the repository root.
