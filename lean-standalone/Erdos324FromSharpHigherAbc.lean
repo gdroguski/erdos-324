@@ -51,17 +51,17 @@ public import Mathlib.RingTheory.Smooth.Field
 public import Mathlib.RingTheory.Valuation.IsTrivialOn
 
 /-!
-# Reduction of Erdős Problem `#324` to Four-Entry Rational Higher `abc`
+# Reduction of Erdős Problem `#324` to Sharp Higher `abc`
 
-This self-contained Lean `4.33.1` module (`Erdos324FromSharpHigherAbc.lean`) proves that
+This self-contained Lean `4.35.0` module (`Erdos324FromSharpHigherAbc.lean`) proves that
 the sharp higher `abc` inequality (`OAI.NumberTheory.Vojta.Unbounded.SharpHigherAbcProp`,
-applied only at `n = 2` and `n = 3`) implies `Erdos324.erdos_324` from `FormalConjectures`:
-explicitly, for every sufficiently large progression step `M`, the degree-nine integer polynomial
+assumed for all `n ≥ 2`, used at `n = 2, 3`) implies the strict-pair statement of Erdős #324.
+Explicitly, for every sufficiently large progression step `M`, the degree-nine integer polynomial
 `f(X) = (1 + M X)^9` has distinct pairwise sums `f(a) + f(b)` on `{(a, b) ∈ ℕ × ℕ | a < b}`.
 
-The one-dimensional exceptional locus on the Fermat nonic surface `S_9 : X₀^9 + X₁^9 = X₂^9 + X₃^9`
-is resolved directly inside standard `Mathlib`—without assuming Faltings' theorem or any external
-algebro-geometric axioms—via double-Eisenstein irreducibility over `ℚ̄`, ultraproduct extraction of
+Each proper homogeneous locus on the Fermat nonic contains only finitely many primitive
+strict positive collisions. This argument in `Mathlib` needs no separate Faltings hypothesis.
+It uses double-Eisenstein irreducibility over `ℚ̄`, ultraproduct extraction of
 one-dimensional function fields, Wronskian and pencil ramification bounds on `S_9`, rational Belyi
 folding, Weak Riemann–Roch single-pole detectors, and tropical height/radical transfer back to the
 `n = 2` (`P = 1`) case of `SharpHigherAbcProp`.
@@ -72,7 +72,7 @@ on Lean's standard foundational axioms (`propext`, `Classical.choice`, `Quot.sou
 
 ## Attribution
 Portions of the 1D function-field place/divisor/Weak Riemann–Roch infrastructure, Belyi polynomial
-folding, and characteristic-zero derivation lifting are adapted to Lean `4.33.1` from `openai/math`
+folding, and characteristic-zero derivation lifting are adapted to Lean `4.35.0` from `openai/math`
 (Apache License 2.0) and `Mathlib` (Apache License 2.0).
 -/
 

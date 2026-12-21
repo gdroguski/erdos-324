@@ -13,35 +13,34 @@ public import Mathlib.RingTheory.RamificationInertia.Basic
 /-!
 # Degree-Nine Polynomial Sidon Sets and Generalized Power Diophantine Tuples
 
-This Challenge module states four machine-checked theorems from the companion manuscript
-*Degree-Nine Polynomial Sidon Sets, Diagonal Rational Pair Injections, and Higher-Order Sum
-Uniqueness* (`10.5281/zenodo.25206448`), expressed directly in `Mathlib` without custom definitions:
+This file specifies the four statements checked against `Solution.lean`.
+References are to *Degree-Nine Polynomial Sidon Sets, Diagonal Rational Pair Injections,
+and Higher-Order Sum Uniqueness*, v1.0.1 (Zenodo concept DOI `10.5281/zenodo.25206447`).
 
-1. **`Sidon324.erdos_324_of_sharpHigherAbc` (Theorem 1.1, existence consequence — conditional):**
-   Assuming the sharp higher `abc` inequality over number fields off a single homogeneous
-   hypersurface (`OAI.NumberTheory.Vojta.Unbounded.SharpHigherAbc`, quantified over number fields
-   `F, E : Type` with `[Algebra F E]` and used in the proof only at `n = 2` with `P = 1` and
-   `n = 3`), Erdős Problem #324 holds: there exists `f ∈ ℤ[X]` whose pairwise sums
-   `f(a) + f(b)` on `{(a, b) ∈ ℕ × ℕ | a < b}` are all distinct.
-2. **`Sidon324.degree_nine_of_sharpHigherAbc` (Theorem 1.1, explicit degree-nine family — conditional):**
-   Under the same sharp higher `abc` premise, there exists `B : ℕ` such that for every integer step
-   `M > B`, the degree-nine polynomial `f_M(X) = (1 + M X)^9 ∈ ℤ[X]` has `natDegree = 9` and
-   distinct pairwise sums `f_M(a) + f_M(b)` for `0 ≤ a < b`. One-dimensional exceptional components
-   on the Fermat nonic surface `S_9 : X_0^9 + X_1^9 = X_2^9 + X_3^9` are ruled out inside `Mathlib`
-   without assuming Faltings' theorem, via double-Eisenstein irreducibility, ultraproduct function
-   fields, Wronskian and pencil ramification bounds, rational Belyi folding to `n = 2` (`P = 1`),
-   and Weak Riemann–Roch single-pole detectors.
-3. **`Sidon324.diophantine_tuple_card_le_three_of_posB6` (Theorem 1.3(a) — unconditional):**
-   Unconditionally, if positive `k`-th powers form a `B_6` sequence (`6`-element multisets of
-   strictly positive integers are uniquely determined by the sum of their `k`-th powers; vacuously
-   true for `k ≤ 1`), then for every nonzero shift `n ∈ ℤ` and every finite set `S ⊂ ℤ_{>0}` whose
-   distinct elements satisfy `x y + n = r^k` (`r : ℕ`), one has the sharp upper bound `|S| ≤ 3`
-   (improving the conditional bound `5` of Tsang–Yip `arXiv:2607.01165` and `4` of `yachi`).
-4. **`Sidon324.bipartite_diophantine_card_eq_two_of_posB3` (Theorem 1.3(b) — unconditional):**
-   Unconditionally, if positive `k`-th powers form a `B_3` sequence (vacuously true for `k ≤ 1`),
-   then for every nonzero shift `n ∈ ℤ` and finite sets `A, B ⊂ ℤ_{>0}` with `|A| ≥ 2` and
-   `|B| ≥ 2` such that `a b + n = r^k` (`r : ℕ`) for all `a ∈ A, b ∈ B`, one has `|A| = 2` and
-   `|B| = 2` (equivalently, no `K_{2,3}` or `K_{3,2}` configuration exists).
+1. **`Sidon324.erdos_324_of_sharpHigherAbc` (Theorem 1.2, existence consequence).**
+   From sharp higher `abc`, obtain a polynomial in `ℤ[X]` with distinct pair sums on
+   `0 ≤ a < b`. This is the strict-pair statement of Erdős Problem #324.
+2. **`Sidon324.degree_nine_of_sharpHigherAbc` (Theorem 1.2, degree nine).**
+   For every sufficiently large natural `M`, the polynomial `(1 + M X)^9` has degree
+   nine and has the strict-pair property. The paper also treats higher degrees and
+   diagonal pairs. Both Lean declarations assume the inequality for every `n ≥ 2`.
+   The paper assumes only `n = 2` (with `P = 1`) and `n = 3`, the two cases used.
+   On the Fermat nonic each proper homogeneous locus contains only finitely many
+   primitive strict positive collisions. Curve components can still exist.
+3. **`Sidon324.diophantine_tuple_card_le_three_of_posB6` (Theorem 1.4(a)).**
+   If sums of six positive `k`-th powers determine the multiset of bases, a set
+   of positive integers whose distinct pair products plus a fixed nonzero integer
+   shift are nonnegative `k`-th powers has at most three elements.
+4. **`Sidon324.bipartite_diophantine_card_eq_two_of_posB3` (Theorem 1.4(a)).**
+   Assume the corresponding uniqueness for three positive powers. For a nonzero
+   integer shift and two sets of at least two positive integers each, if every
+   shifted cross-product is a nonnegative `k`-th power, both sets have size two.
+
+The two bounds are implications at exponents satisfying the indicated premise.
+A false premise makes the implication vacuous, as at `k = 2` where
+`1² + 8² = 4² + 7²` and both sides can be padded with ones.
+The positive-shift constructions attaining the bounds are in Theorem 1.4(b)
+of the manuscript and lie outside these four statements.
 -/
 
 public section
@@ -49,8 +48,8 @@ public section
 open NumberField IsDedekindDomain
 open scoped Classical Polynomial
 
-/-- **Erdős Problem #324 from Sharp Higher `abc` (Theorem 1.1, existence consequence):**
-Assuming the sharp higher `abc` inequality over number fields off a proper homogeneous hypersurface
+/-- **Erdős Problem #324 from Sharp Higher `abc` (Theorem 1.2, existence consequence):**
+Assuming sharp higher `abc` for all `n ≥ 2` over number fields off a proper homogeneous hypersurface
 (`P = 1` when `n = 2`), there exists `f ∈ ℤ[X]` whose pairwise sums `f(a) + f(b)` are injective on
 `{(a, b) ∈ ℕ × ℕ | a < b}`. -/
 theorem Sidon324.erdos_324_of_sharpHigherAbc :
@@ -75,8 +74,8 @@ theorem Sidon324.erdos_324_of_sharpHigherAbc :
     ∃ f : ℤ[X], {(a, b) : ℕ × ℕ | a < b}.InjOn fun (a, b) => f.eval (a : ℤ) + f.eval (b : ℤ) := by
   sorry
 
-/-- **Explicit Degree-Nine Polynomial Sidon Family from Sharp Higher `abc` (Theorem 1.1):**
-Under the same sharp higher `abc` inequality, there exists `B : ℕ` such that for every integer step
+/-- **Explicit Degree-Nine Polynomial Sidon Family from Sharp Higher `abc` (Theorem 1.2):**
+Under sharp higher `abc` for every `n ≥ 2`, there exists `B : ℕ` such that for every integer step
 `M > B`, the polynomial `f_M(X) = (1 + M X)^9 ∈ ℤ[X]` has `natDegree = 9` and distinct pairwise
 sums on `{(a, b) ∈ ℕ × ℕ | a < b}`. -/
 theorem Sidon324.degree_nine_of_sharpHigherAbc :
@@ -104,8 +103,8 @@ theorem Sidon324.degree_nine_of_sharpHigherAbc :
         {(a, b) : ℕ × ℕ | a < b}.InjOn fun (a, b) => f.eval (a : ℤ) + f.eval (b : ℤ) := by
   sorry
 
-/-- **Sharp Generalized Power Diophantine Tuple Bound under Positive `B_6` (Theorem 1.3(a)):**
-Unconditionally, if `6`-element multisets of strictly positive integers are uniquely determined by
+/-- **Generalized Power Diophantine Tuple Bound under Positive `B_6` (Theorem 1.4(a)):**
+If `6`-element multisets of strictly positive integers are uniquely determined by
 the sum of their `k`-th powers, then for every nonzero shift `n ∈ ℤ`, any finite set `S` of
 positive integers whose distinct pairwise products shifted by `n` are nonnegative `k`-th powers has
 cardinality `|S| ≤ 3`. -/
@@ -120,8 +119,8 @@ theorem Sidon324.diophantine_tuple_card_le_three_of_posB6
     S.card ≤ 3 := by
   sorry
 
-/-- **Bipartite Generalized Power Diophantine Tuple Bound under Positive `B_3` (Theorem 1.3(b)):**
-Unconditionally, if `3`-element multisets of strictly positive integers are uniquely determined by
+/-- **Bipartite Generalized Power Diophantine Tuple Bound under Positive `B_3` (Theorem 1.4(a)):**
+If `3`-element multisets of strictly positive integers are uniquely determined by
 the sum of their `k`-th powers, then for every nonzero shift `n ∈ ℤ` and finite sets `A, B` of
 positive integers with `|A| ≥ 2` and `|B| ≥ 2` whose cross-products shifted by `n` are nonnegative
 `k`-th powers, one has `|A| = 2 ∧ |B| = 2`. -/

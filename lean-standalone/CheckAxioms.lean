@@ -1,0 +1,5 @@
+import Solution
+#print axioms Sidon324.erdos_324_of_sharpHigherAbc
+#print axioms Sidon324.degree_nine_of_sharpHigherAbc
+#print axioms Sidon324.diophantine_tuple_card_le_three_of_posB6
+#print axioms Sidon324.bipartite_diophantine_card_eq_two_of_posB3

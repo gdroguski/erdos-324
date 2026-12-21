@@ -1,0 +1,32 @@
+{
+  "title": "Degree-Nine Polynomial Sidon Sets, Diagonal Rational Pair Injections, and Higher-Order Sum Uniqueness",
+  "creators": [
+    {
+      "name": "Roguski, Grzegorz",
+      "orcid": "0009-0005-8544-3373"
+    }
+  ],
+  "description": "<p>Erdős and Graham asked in Problem #324 whether a polynomial with integer coefficients can have distinct pair sums on 0 ≤ a &lt; b. Using the three- and four-entry cases of sharp higher abc, the paper proves that for each degree d ≥ 9 and every sufficiently large integer M, the polynomial (1 + MX)^d has distinct pair sums even for 0 ≤ a ≤ b. Rational Belyi folding yields finiteness of primitive strict positive collisions on each proper homogeneous locus of the Fermat surface.</p>\n<p>Under the same input, X⁹ + tY⁹ defines an injection from ℚ² to ℚ for all but O_η(B^{3/5 + η}) positive integers t ≤ B and all but O_η(B^{6/5 + η}) reduced positive rational parameters of height at most B. The paper also treats higher-order sum uniqueness under bounded-degree Vojta and Campana–Păun positivity, and gives a Galois obstruction to rationally defined nonplanar elliptic quartics on the Fermat octic.</p>\n<p>For a nonzero integer shift, the positive B₆ property for k-th powers implies a bound of three on generalized power Diophantine tuples. For a nonzero integer shift, positive B₃ forces both sets in a bipartite tuple to have size two if each has at least two elements. The paper gives examples attaining the bounds for positive shifts.</p>\n<p>The standalone Lean 4 project proves the strict-pair existence result and degree-nine family assuming sharp higher abc for every n ≥ 2, as well as both upper bounds in Theorem 1.4(a) under their stated hypotheses. A separate bridge applies the upstream theorem to the existence result. Section 7 explains the scope of verification. The project involved substantial AI assistance in mathematical exploration, writing and formalization.</p>",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "version": "v1.0.1",
+  "access_right": "open",
+  "license": "apache2.0",
+  "language": "eng",
+  "keywords": [
+    "Erdős Problem #324",
+    "Sidon sets",
+    "Number theory",
+    "Arithmetic geometry",
+    "Diophantine tuples",
+    "Lean 4",
+    "Formal verification"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/gdroguski/erdos-324/tree/v1.0.1",
+      "relation": "isSupplementTo",
+      "resource_type": "software"
+    }
+  ]
+}

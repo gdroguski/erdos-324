@@ -1,25 +1,19 @@
 version: "v0.4"
 project:
-  name: "Degree-nine polynomial Sidon sets from sharp higher abc and sharp bounds for generalized power Diophantine tuples"
+  name: "Erdős Problem 324 at degree nine from sharp higher abc and two bounds for power Diophantine tuples"
   description: >-
-    A Mathlib-only Lean 4 formalization of two result families from the
-    companion manuscript (doi 10.5281/zenodo.25206448): (1) CONDITIONAL ON
-    SHARP HIGHER ABC: assuming the sharp higher abc inequality over number
-    fields off a single homogeneous hypersurface (stated as an explicit
-    Mathlib-only theorem hypothesis and used only at n = 2 with P = 1 and
-    n = 3), Erdős Problem 324 holds at explicit degree 9 via the progression
-    family f_M(X) = (1 + M X)^9 in Z[X], which has natDegree 9 and distinct
-    pairwise sums f_M(a) + f_M(b) on 0 <= a < b for all sufficiently large
-    integer steps M > B, ruling out one-dimensional exceptional components on
-    the Fermat nonic surface S_9 without assuming Faltings' theorem; and (2)
-    UNCONDITIONAL: if strictly positive k-th powers form a B_6 sequence, then
-    every generalized k-th power Diophantine tuple S of positive integers with
-    nonzero shift n in Z satisfies the sharp upper bound |S| <= 3 (improving
-    the conditional bound 5 of Tsang and Yip, arXiv:2607.01165, and 4 of yachi,
-    while removing the zero-base B_6 requirement via positive-base padding),
-    and under positive B_3 any bipartite pair A, B of positive integers with
-    |A|, |B| >= 2 whose shifted cross-products are nonnegative k-th powers
-    satisfies |A| = |B| = 2.
+    The first two statements assume sharp higher abc over number fields
+    for every n >= 2. They give a polynomial in Z[X] with distinct pair
+    sums on 0 <= a < b and show that (1 + M X)^9 works for every sufficiently
+    large natural M. The proof uses n = 2 (P = 1) and n = 3. Each proper
+    homogeneous locus on the Fermat nonic contains only finitely many
+    primitive strict positive collisions, even when it contains curves.
+    The other two statements concern finite sets of positive integers.
+    For a nonzero integer shift, positive B_6 for k-th powers implies
+    |S| <= 3 when every shifted product of distinct elements is a
+    nonnegative k-th power. For a nonzero integer shift, positive B_3
+    implies |A| = |B| = 2 if each set has at least two elements and every
+    shifted cross-product is a nonnegative k-th power.
   authors: ["Grzegorz Roguski"]
   license: Apache-2.0
   responsible_maintainers: ["Grzegorz Roguski"]
@@ -30,10 +24,10 @@ sources:
   - title: "Degree-Nine Polynomial Sidon Sets, Diagonal Rational Pair Injections, and Higher-Order Sum Uniqueness"
     type: paper
     authors: ["Grzegorz Roguski"]
-    id: "10.5281/zenodo.25206448"
-    location: "https://doi.org/10.5281/zenodo.25206448"
+    id: "10.5281/zenodo.25206447"
+    location: "https://github.com/gdroguski/erdos-324/blob/v1.0.1/paper/erdos_324_and_rational_injections.pdf"
     relationship: formalizes
-    note: "Formalizes the explicit degree-nine conditional reduction of Theorem 1.1 (Section 2) and the unconditional generalized power Diophantine tuple bounds of Theorem 1.3 (Section 5)."
+    note: "The DOI identifies all versions. References follow v1.0.1. Theorem 1.2 contributes the degree-nine strict-pair case and its existence consequence. Both upper bounds are in Theorem 1.4(a). The examples in 1.4(b) are written constructions."
   - title: "Erdős Problem 324"
     type: other
     location: "https://www.erdosproblems.com/324"
@@ -48,30 +42,30 @@ sources:
     id: "arXiv:2607.01165"
     location: "https://arxiv.org/abs/2607.01165"
     relationship: background
-    note: "Establishes in Section 2 a conditional bound of 5 on integer generalized k-th power Diophantine tuples under B_6; Theorem 1.3(a) here sharpens that bound unconditionally down to the optimal constant 3."
+    note: "Tsang and Yip, Theorem 2.2, obtain at most five for k >= 7 and nonzero shift under Lander–Parkin–Selfridge (LPS). Our bound of three assumes positive B_6 at the given exponent. Under LPS, cancellation gives positive B_6 for k >= 13 because at most twelve terms remain. The comparison under LPS alone is restricted to that range."
 related_formalizations:
   - id: "https://github.com/max-otc/crx-erdos-324/tree/88467a4c00809a8313823b6492bedf5481a4d640"
     relationship: independent
-    note: "Proves existence of a Sidon polynomial f(X) = X^N for sufficiently large 4 | N from the four-term n-conjecture (and in a later commit for an unspecified large odd exponent), whereas the present formalization establishes the concrete degree-nine family (1 + M X)^9 together with unconditional Diophantine tuple bounds."
+    note: "Proves existence of a Sidon polynomial f(X) = X^N for sufficiently large 4 | N from the four-term n-conjecture (and in a later commit for an unspecified large odd exponent), whereas the present formalization establishes the concrete degree-nine family (1 + M X)^9 together with the two implications under positive B_6 and B_3 for nonzero shifts."
   - id: "https://github.com/openai/math/tree/0a7d702ba75db81ba09de7600adeefcd637588c1/lean"
     relationship: adapts
     note: "States SharpHigherAbc as an explicit Mathlib-only theorem hypothesis in Challenge and adapts 1D function-field valuation, derivation, and rational Belyi folding infrastructure to canonical Mathlib."
   - id: "https://github.com/yachi/lean-playground"
     relationship: independent
-    note: "Prior Lean 4 formalization establishing M_k(n) <= 4 under nonnegative-base B_6; the present formalization independently proves the sharp bound |S| <= 3 and requires only positive-base B_6."
+    note: "The row-of-ones determinant gives at most four for k >= 7 and nonzero shift under LPS. The four-vertex argument here gives at most three for nonzero shift assuming positive B_6."
 status:
   scope: >-
-    Covers the explicit degree-nine conditional reduction of Erdős Problem 324
-    (both existence and the all-large-M family (1 + M X)^9 on 0 <= a < b) from
-    the sharp higher abc premise, together with the unconditional positive-B_6
-    => |S| <= 3 and positive-B_3 => |A| = |B| = 2 generalized power Diophantine
-    tuple theorems (for k <= 1 the B_6 and B_3 hypotheses are vacuously false,
-    so both implications hold trivially there and non-vacuously for k >= 2).
-    Does not prove the external SharpHigherAbc premise inside this standalone
-    Mathlib-only package (the companion lean-openai directory bridges it
-    against openai/math on Lean 4.34.1), and does not include the full
-    density-one sieve of Theorem 1.2 or Section 4's higher-order Vojta
-    corollaries in the compared Challenge claims.
+    Four implications in Solution.lean, with zero proof placeholders.
+    Challenge.lean contains four statement templates for Comparator.
+    The first two results assume the full sharp higher abc premise.
+    The separate lean-openai project supplies that premise for the
+    strict-pair existence theorem. Both tuple bounds assume a nonzero
+    shift and apply where the respective positive-power uniqueness
+    hypothesis holds. A false premise makes the implication vacuous.
+    At k = 2, padding 1^2 + 8^2 = 4^2 + 7^2 with ones refutes both
+    hypotheses. No assertion of nonvacuity for all k >= 2 is made.
+    The four statements exclude the full density estimate (Theorem 1.3),
+    the examples in Theorem 1.4(b), and Theorems 1.5 and 1.6.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: [propext, Classical.choice, Quot.sound]
@@ -90,35 +84,38 @@ automation:
   notes: "Human-directed research collaboration with substantial AI assistance in proof discovery, formalization, and auditing."
 fidelity:
   divergences: >-
-    In Challenge.lean, the external SharpHigherAbc input of Theorem 1.1 is
-    stated explicitly as a Mathlib-only theorem premise (with number fields F, E
-    quantified in Type 0 over Q) so the package depends exclusively on
-    canonical Mathlib, and pairwise-sum injectivity is stated on strict pairs
-    {(a, b) : N x N | a < b} matching Erdős Problem 324.
+    Theorem 1.2 in the paper assumes sharp higher abc only for n = 2
+    and n = 3 and treats all degrees >= 9 and all pairs 0 <= a <= b.
+    Both formal statements require the inequality for every n >= 2
+    (number fields F, E in Type 0). They concern strict pairs a < b,
+    with degree nine fixed in the progression theorem. Theorem 1.4(a)
+    is stated for finite sets in Lean, sufficient since any violation
+    has a finite witness. Both bounds require a nonzero integer shift.
+    Theorem 1.4(b) supplies separate positive-shift examples in the paper.
 review:
   status: "author-verified"
   reviewers: []
-  notes: "Checked by the author against the companion manuscript and standard mathematical definitions; no independent external human review has been performed yet."
+  notes: "Palomar entry PALOMAR-2026-12-18-000134 v1 refers to commit 3ad8ae3. Version 1.0.1 revises documentation and source alignment. The four statements and proofs are unchanged."
 alignment:
   namespace: Sidon324
   statements:
-    - source: "Theorem 1.1, existence consequence (Erdős Problem #324)"
+    - source: "Theorem 1.2, strict-pair existence consequence (Erdős Problem 324)"
       lean: Sidon324.erdos_324_of_sharpHigherAbc
       module: Solution
       status: "proved"
-      note: "Conditional on the explicit SharpHigherAbc premise; instantiates the degree-nine progression family at M = B + 1."
-    - source: "Theorem 1.1, explicit degree-nine progression family (1 + M X)^9"
+      note: "The Lean premise requires sharp higher abc for all n >= 2. The paper needs n = 2, 3. Existence for a < b follows by taking M = B + 1."
+    - source: "Theorem 1.2, degree-nine strict-pair family (1 + M X)^9"
       lean: Sidon324.degree_nine_of_sharpHigherAbc
       module: Solution
       status: "proved"
-      note: "Conditional on the explicit SharpHigherAbc premise; proves natDegree = 9 and pairwise-sum injectivity on {(a, b) : N x N | a < b} for all M > B."
-    - source: "Theorem 1.3(a), generalized power Diophantine tuple bound |S| <= 3"
+      note: "Assumes sharp higher abc for all n >= 2, using n = 2, 3. Proves degree nine and pair-sum injectivity for a < b for all natural M > B. Higher degrees and diagonal pairs are outside this statement."
+    - source: "Theorem 1.4(a), ordinary tuple bound"
       lean: Sidon324.diophantine_tuple_card_le_three_of_posB6
       module: Solution
       status: "proved"
-      note: "Unconditional proof via the four-vertex second-moment alternating Vandermonde identity and positive-base B_6 -> B_3 padding."
-    - source: "Theorem 1.3(b), bipartite Diophantine tuple bound |A| = |B| = 2"
+      note: "For nonzero integer shift and positive B_6, the four-vertex Vandermonde identity gives |S| <= 3."
+    - source: "Theorem 1.4(a), bipartite tuple bound"
       lean: Sidon324.bipartite_diophantine_card_eq_two_of_posB3
       module: Solution
       status: "proved"
-      note: "Unconditional proof via the row-of-ones 3x3 determinant identity under positive B_3."
+      note: "For nonzero integer shift and positive B_3, the determinant identity gives |A| = |B| = 2 when each set has at least two elements."

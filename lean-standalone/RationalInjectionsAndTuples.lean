@@ -20,7 +20,7 @@ public import Mathlib.Tactic.Ring
 /-!
 # Homogeneous Degree-Nine Rational Pair Injections & Generalized Power Diophantine Tuples
 
-This self-contained Lean `4.33.1` module formalizes three algebraic and Diophantine pillars
+This self-contained Lean `4.35.0` module formalizes three algebraic and Diophantine pillars
 accompanying *Degree-Nine Polynomial Sidon Sets, Diagonal Rational Pair Injections, and
 Higher-Order Sum Uniqueness*, with zero `sorry`, zero custom `axiom`, and `#print axioms`
 verification across every public declaration:
@@ -48,8 +48,9 @@ verification across every public declaration:
 3. **Part 3 — Generalized Power Diophantine Tuples via the Four-Vertex Vandermonde Identity (Paper §5):**
    - Formalizes the four-vertex first- and second-moment identities (`∑ P_i S_{i+1} = ∑ P_i S_{i-1}`
      and Vandermonde discrepancy `2 * a * b * c * d * (P₂ - P₁) * (P₃ - P₁) * (P₃ - P₂) ≠ 0`),
-     proving unconditionally that both the nonnegative-`B_6` and strictly-positive-`B_6` hypotheses
-     exclude generalized quadruples (`|S| ≤ 3`), and that `B_3` excludes `(2, 3)` bipartite tuples.
+     proving both upper bounds in Theorem 1.4(a) for nonzero integer shifts. Positive `B_6`
+     excludes generalized quadruples (`|S| ≤ 3`), and positive `B_3` excludes `(2, 3)` bipartite
+     tuples. The examples attaining the bounds in Theorem 1.4(b) are in the paper.
 -/
 
 @[expose] public section
