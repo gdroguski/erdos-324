@@ -26,22 +26,5 @@ jobs:
           sh "$RUNNER_TEMP/elan-init.sh" -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
           "$HOME/.elan/bin/lean" --version
-      - name: Resolve the pinned openai/math dependency
-        run: |
-          lake update
-          git -C .lake/packages/OAI rev-parse HEAD
-          df -h .
-      - name: Fetch Mathlib artifacts
-        run: lake exe cache get
-      - name: Compile the higher abc theorem and the Erdős bridge
-        run: |
-          lake build Erdos324Unconditional
-          printf '%s\n' 'import Erdos324Unconditional' '#print axioms Erdos324.erdos_324' > Check.lean
-          lake env lean Check.lean | tee "$RUNNER_TEMP/axioms.txt"
-          python3 - "$RUNNER_TEMP/axioms.txt" <<'PY'
-          import pathlib, re, sys
-          report = pathlib.Path(sys.argv[1]).read_text()
-          match = re.search(r"'Erdos324.erdos_324' depends on axioms:\s*\[([^]]*)\]", report)
-          if not match or {name.strip() for name in match[1].split(',')} - {'propext', 'Classical.choice', 'Quot.sound'}:
-              raise SystemExit("Unexpected or missing axiom report")
-          PY
+      - name: Build the pinned upstream theorem and check the bridge
+        run: lake build

@@ -2,12 +2,12 @@ import Lake
 open Lake DSL
 
 package «erdos-324-openai» where
-  version := v!"0.1.0"
-  leanOptions := #[⟨`autoImplicit, false⟩]
+  version := v!"1.0.1"
 
-require OAI from git
-  "https://github.com/openai/math.git" @ "0a7d702ba75db81ba09de7600adeefcd637588c1" / "lean"
-
+-- The upstream package checks out and patches dependencies relative to its own root.
 @[default_target]
-lean_lib Erdos324Unconditional where
-  roots := #[`Erdos324Unconditional]
+target Erdos324Unconditional pkg : Unit := do
+  let code ← IO.Process.spawn {cmd := "bash", args := #[(pkg.dir / "verify.sh").toString]}
+  unless (← code.wait) == 0 do
+    error "Erdős 324 bridge verification failed"
+  return Job.pure ()
